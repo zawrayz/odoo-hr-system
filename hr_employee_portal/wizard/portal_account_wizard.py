@@ -8,7 +8,7 @@ class HrPortalAccountWizard(models.TransientModel):
 
     employee_code = fields.Char(string='Employee Code', required=True)
     employee_name = fields.Char(string='Employee Name', required=True)
-    work_email = fields.Char(string='Official Email', required=True)
+    work_email = fields.Char(string='Official Email')
     temp_password = fields.Char(string='Temporary Password', required=True)
     department_name = fields.Char(string='Department')
     job_title = fields.Char(string='Job Position')
@@ -23,10 +23,10 @@ class HrPortalAccountWizard(models.TransientModel):
         department_name = (self.department_name or '').strip()
         job_title = (self.job_title or '').strip()
 
-        if not employee_code or not employee_name or not work_email or not temp_password:
-            raise UserError(_('Employee code, name, official email, and temporary password are required.'))
+        if not employee_code or not employee_name or not temp_password:
+            raise UserError(_('Employee code, name, and temporary password are required.'))
 
-        if '@' not in work_email or '.' not in work_email:
+        if work_email and ('@' not in work_email or '.' not in work_email):
             raise UserError(_('Please enter a valid official email.'))
 
         Employee = self.env['hr.employee'].sudo().with_context(active_test=False)
@@ -59,9 +59,10 @@ class HrPortalAccountWizard(models.TransientModel):
         emp_vals = {
             'name': employee_name,
             'employee_code': employee_code,
-            'work_email': work_email,
             'active': True,
         }
+        if work_email:
+            emp_vals['work_email'] = work_email
         if department:
             emp_vals['department_id'] = department.id
         if job:
@@ -74,7 +75,12 @@ class HrPortalAccountWizard(models.TransientModel):
             employee = Employee.create(emp_vals)
             employee_action = 'created'
 
-        existing_user = employee.user_id or User.search(['|', ('login', '=', work_email), ('email', '=', work_email)], limit=1)
+        email_user = User.search(['|', ('login', '=ilike', work_email), ('email', '=ilike', work_email)], limit=1) if work_email else False
+        existing_user = employee.user_id or email_user
+        login_for_account = work_email or (existing_user.login if existing_user else employee_code)
+        login_owner = User.search([('login', '=ilike', login_for_account)], limit=1)
+        if login_owner and login_owner != existing_user:
+            raise UserError(_('Login already belongs to another account. Please use a different employee code or email.'))
 
         if existing_user and not existing_user.share:
             employee.write({'user_id': existing_user.id})
@@ -85,14 +91,16 @@ class HrPortalAccountWizard(models.TransientModel):
 
         user_vals = {
             'name': employee.name,
-            'login': work_email,
-            'email': work_email,
+            'login': login_for_account,
             'active': True,
             'company_id': company.id,
             'company_ids': [(6, 0, [company.id])],
             'group_ids': [(6, 0, [portal_group.id])],
             'password': temp_password,
         }
+
+        if work_email:
+            user_vals['email'] = work_email
 
         if existing_user:
             existing_user.write(user_vals)
@@ -105,7 +113,7 @@ class HrPortalAccountWizard(models.TransientModel):
         employee.write({'user_id': user.id})
 
         blocked_subject_parts = ['Welcome', 'Password Changed', 'Login Changed', 'Your account', 'Security Update']
-        mails = self.env['mail.mail'].sudo().search([('email_to', 'ilike', work_email)])
+        mails = self.env['mail.mail'].sudo().search([('email_to', 'ilike', work_email)]) if work_email else self.env['mail.mail'].sudo().browse()
         for mail in mails:
             subject = (mail.mail_message_id.subject or '')
             if any(part.lower() in subject.lower() for part in blocked_subject_parts):

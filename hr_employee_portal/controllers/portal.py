@@ -3832,13 +3832,13 @@ class HrEmployeePortal(http.Controller):
         department_name = (post.get('department_name') or '').strip()
         job_title = (post.get('job_title') or '').strip()
 
-        if not employee_code or not employee_name or not work_email or not temp_password:
+        if not employee_code or not employee_name or not temp_password:
             return request.redirect(self._build_redirect_url('/my/hr/admin', {
                 'employee_status': 'error',
-                'employee_message': 'Employee code, name, official email, and temporary password are required.',
+                'employee_message': 'Employee code, name, and temporary password are required.',
             }))
 
-        if '@' not in work_email or '.' not in work_email:
+        if work_email and ('@' not in work_email or '.' not in work_email):
             return request.redirect(self._build_redirect_url('/my/hr/admin', {
                 'employee_status': 'error',
                 'employee_message': 'Please enter a valid official email.',
@@ -3857,7 +3857,16 @@ class HrEmployeePortal(http.Controller):
         Job = request.env['hr.job'].sudo()
 
         existing_code_employee = Employee.search([('employee_code', '=', employee_code)], limit=1)
-        existing_email_user = User.search(['|', ('login', '=', work_email), ('email', '=', work_email)], limit=1)
+        existing_email_user = User.search(['|', ('login', '=ilike', work_email), ('email', '=ilike', work_email)], limit=1) if work_email else False
+        linked_user = existing_code_employee.user_id if existing_code_employee else False
+        account_user = linked_user or existing_email_user
+        login_for_account = work_email or (account_user.login if account_user else employee_code)
+        login_owner = User.search([('login', '=ilike', login_for_account)], limit=1)
+        if login_owner and login_owner != account_user:
+            return request.redirect(self._build_redirect_url('/my/hr/admin', {
+                'employee_status': 'error',
+                'employee_message': 'Login already belongs to another account. Please use a different employee code or email.',
+            }))
 
         department = False
         if department_name:
@@ -3874,9 +3883,10 @@ class HrEmployeePortal(http.Controller):
         employee_vals = {
             'name': employee_name,
             'employee_code': employee_code,
-            'work_email': work_email,
             'active': True,
         }
+        if work_email:
+            employee_vals['work_email'] = work_email
         if department:
             employee_vals['department_id'] = department.id
         if job:
@@ -3893,7 +3903,7 @@ class HrEmployeePortal(http.Controller):
         portal_group = request.env.ref('base.group_portal')
         company = employee.company_id or request.env.company
 
-        user = employee.user_id or existing_email_user
+        user = account_user
 
         # Do not convert internal/admin users into portal users.
         if user and not user.share:
@@ -3905,14 +3915,16 @@ class HrEmployeePortal(http.Controller):
 
         user_vals = {
             'name': employee.name,
-            'login': work_email,
-            'email': work_email,
+            'login': login_for_account,
             'active': True,
             'company_id': company.id,
             'company_ids': [(6, 0, [company.id])],
             'group_ids': [(6, 0, [portal_group.id])],
             'password': temp_password,
         }
+
+        if work_email:
+            user_vals['email'] = work_email
 
         if user:
             user.write(user_vals)
@@ -3932,7 +3944,7 @@ class HrEmployeePortal(http.Controller):
             'Security Update',
         ]
         Mail = request.env['mail.mail'].sudo()
-        mails = Mail.search([('email_to', 'ilike', work_email)])
+        mails = Mail.search([('email_to', 'ilike', work_email)]) if work_email else Mail.browse()
         for mail in mails:
             subject = (mail.mail_message_id.subject or '')
             if any(part.lower() in subject.lower() for part in blocked_subject_parts):
@@ -5177,7 +5189,7 @@ class HrEmployeePortal(http.Controller):
                 "font": "000000",
             },
             "D": {
-                "fill": "000000",
+                "fill": "FF000000",
                 "font": "FFFFFF",
             },
             "OT": {

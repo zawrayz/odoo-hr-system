@@ -132,7 +132,13 @@
                                             <t t-if="invoices">
                                                 <tr t-foreach="invoices" t-as="invoice">
                                                     <td>
-                                                        <strong t-esc="invoice.invoice_number"/>
+                                                        <!-- BLIMP_INVOICE_NUMBER_CLICKABLE_V1 -->
+<a t-att-href="'/my/hr/admin/invoices/%s' % invoice.id"
+   class="text-primary fw-bold text-decoration-underline"
+   title="Open invoice details"
+   style="white-space: nowrap;">
+    <strong t-esc="invoice.invoice_number"/>
+</a>
                                                     </td>
                                                     <td t-esc="invoice.client_name"/>
                                                     <td t-esc="invoice.subject"/>
@@ -273,7 +279,7 @@
                         </div>
                     </div>
 
-                    <form method="post" t-att-action="form_action" id="hrInvoiceForm">
+                    <form method="post" enctype="multipart/form-data" t-att-action="form_action" id="hrInvoiceForm">
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
 
                         <div class="card hr-content-card mb-4">
@@ -560,6 +566,19 @@
                             </div>
                         </div>
 
+                        <div class="card hr-content-card mb-4"><div class="card-body">
+                            <h3 class="hr-subsection-title">Supporting Documents</h3>
+                            <label class="form-label fw-bold" for="blimpInvoiceFiles">Upload images or PDFs (optional)</label>
+                            <input id="blimpInvoiceFiles" type="file" name="blimp_supporting_files" class="form-control"
+                                   accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp" multiple="multiple"/>
+                            <small class="text-muted">Up to 5 files per submission; 10 MB each and 25 MB total. Private manager access only.</small>
+                            <div t-if="invoice and invoice.attachment_ids" class="mt-3">
+                                <strong>Existing files</strong>
+                                <div t-foreach="invoice.attachment_ids" t-as="att" class="mt-1">
+                                    <a t-att-href="'/my/hr/admin/invoices/%s/documents/%s' % (invoice.id, att.id)" t-esc="att.name"/>
+                                </div>
+                            </div>
+                        </div></div>
                         <div class="text-end">
                             <button type="submit" class="hr-request-btn">
                                 <i class="fa fa-save"/> Save Invoice
@@ -601,6 +620,19 @@
                                class="form-control"
                                placeholder="Example: UNDP"
                                required="required"/>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Contact Person</label>
+                        <input type="text" name="quick_client_contact_person"
+                               class="form-control"
+                               placeholder="Person responsible for this client"/>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Address</label>
+                        <textarea name="quick_client_address" class="form-control"
+                                  rows="2" placeholder="Client address..."></textarea>
                     </div>
 
                     <div class="mb-3">
@@ -910,6 +942,8 @@
                                         Edit Invoice
                                     </a>
 
+                                    <a t-if="invoice.state == 'draft'" class="btn btn-primary"
+                                       t-att-href="'/my/hr/admin/invoices/%s/compose-email' % invoice.id"><i class="fa fa-envelope"/> Compose &amp; Send Email</a>
                                     <form t-if="invoice.state == 'draft'"
                                           t-att-action="'/my/hr/admin/invoices/%s/mark-sent' % invoice.id"
                                           method="post">
@@ -1085,6 +1119,14 @@
 
                             <h5>Notes</h5>
                             <pre style="white-space: pre-wrap; font-family: inherit;" t-esc="invoice.notes or '-'"/>
+                            <h5>Supporting Documents</h5>
+                            <div t-if="invoice.attachment_ids" class="list-group">
+                                <a t-foreach="invoice.attachment_ids" t-as="att" class="list-group-item list-group-item-action"
+                                   t-att-href="'/my/hr/admin/invoices/%s/documents/%s' % (invoice.id, att.id)">
+                                    <i class="fa fa-paperclip me-2"/><t t-esc="att.name"/>
+                                </a>
+                            </div>
+                            <p t-else="" class="text-muted">No documents attached.</p>
                         </div>
                     </div>
 
@@ -1117,5 +1159,95 @@
         <t t-call="hr_employee_portal.hr_employee_chatbot_widget"/>
     </t>
 </template>
+
+    <template id="hr_admin_invoice_email_compose_page" name="BLIMP Invoice Email Compose and Preview">
+        <t t-call="portal.portal_layout">
+            <t t-set="current_page" t-value="'admin_invoices'"/>
+            <t t-call="hr_employee_portal.hr_employee_portal_shared_styles"/>
+            <div class="container oe_structure mt-4 mb-5"><div class="hr-layout-row">
+                <div class="hr-sidebar-wrap"><t t-call="hr_employee_portal.hr_employee_sidebar"/></div>
+                <div class="hr-content-wrap">
+                    <a class="hr-back-link" t-att-href="'/my/hr/admin/invoices/%s' % invoice.id"><i class="fa fa-arrow-left"/> Back to Invoice</a>
+                    <div class="card hr-page-header-card mb-4"><div class="card-body">
+                        <h1 class="hr-page-title">Compose Invoice Email</h1>
+                        <p class="hr-page-subtitle">Review the email and PDF for invoice <t t-esc="invoice.invoice_number"/> before sending.</p>
+                    </div></div>
+                    <t t-if="error_message"><div class="alert alert-danger" role="alert" t-esc="error_message"/></t>
+                    <div class="card hr-content-card mb-4"><div class="card-body">
+                        <form t-att-action="'/my/hr/admin/invoices/%s/send-pdf' % invoice.id" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="confirm_send" value="1"/>
+                            <div class="mb-3">
+                                <label for="blimp_invoice_email_from" class="form-label fw-semibold">From (company default)</label>
+                                <input id="blimp_invoice_email_from" class="form-control" type="email" t-att-value="email_values['sender']" readonly="readonly"/>
+                                <div class="form-text">Change the default sender through the Odoo company email settings.</div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="blimp_invoice_email_to" class="form-label fw-semibold">To (recipient)</label>
+                                <input id="blimp_invoice_email_to" class="form-control" type="email" name="recipient" required="required" maxlength="254" t-att-value="email_values['recipient']"/>
+                                <div class="form-text">Prefilled from the client record. Editable for this send only.</div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="blimp_invoice_email_subject" class="form-label fw-semibold">Subject</label>
+                                <input id="blimp_invoice_email_subject" class="form-control" type="text" name="subject" required="required" maxlength="200" t-att-value="email_values['subject']"/>
+                            </div>
+                            <div class="mb-3">
+                                <label for="blimp_invoice_email_message" class="form-label fw-semibold">Message</label>
+                                <textarea id="blimp_invoice_email_message" class="form-control" name="message" rows="9" required="required" maxlength="10000" t-esc="email_values['message']"/>
+                                <div class="form-text">Plain text; line breaks are preserved in the delivered email.</div>
+                            </div>
+                            <div class="border rounded p-3 mb-4">
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                    <div><strong><i class="fa fa-paperclip"/> PDF attachment:</strong> <span t-esc="'Invoice-%s.pdf' % invoice.invoice_number"/></div>
+                                    <a class="btn btn-outline-primary" target="_blank" rel="noopener noreferrer"
+                                       t-att-href="'/my/hr/admin/invoices/%s/preview-email-pdf' % invoice.id"><i class="fa fa-file-pdf-o"/> Preview PDF</a>
+                                </div>
+                                <p class="form-text mb-0 mt-2">Email PDF preview hides the DRAFT watermark without marking this invoice Sent. Ordinary Draft downloads retain the watermark.</p>
+                            </div>
+                            <div id="blimp_invoice_email_preview_panel" class="border rounded p-3 mb-4 d-none" aria-live="polite">
+                                <h3 class="h5">Email Preview</h3>
+                                <div><strong>From:</strong> <span id="blimp_invoice_email_preview_from"/></div>
+                                <div><strong>To:</strong> <span id="blimp_invoice_email_preview_to"/></div>
+                                <div><strong>Subject:</strong> <span id="blimp_invoice_email_preview_subject"/></div>
+                                <hr/>
+                                <div id="blimp_invoice_email_preview_message" style="white-space: pre-wrap;"/>
+                                <hr/>
+                                <div><i class="fa fa-paperclip"/> <span t-esc="'Invoice-%s.pdf' % invoice.invoice_number"/></div>
+                            </div>
+                            <div class="d-flex flex-wrap justify-content-end gap-2">
+                                <a class="btn btn-outline-secondary" t-att-href="'/my/hr/admin/invoices/%s' % invoice.id">Cancel</a>
+                                <button id="blimp_invoice_email_preview_button" class="btn btn-outline-primary" type="button"><i class="fa fa-eye"/> Preview Email</button>
+                                <button class="btn btn-primary" type="submit"><i class="fa fa-paper-plane"/> Send Email</button>
+                            </div>
+                        </form>
+                        <script type="text/javascript">
+                            (function () {
+                                var trigger = document.getElementById('blimp_invoice_email_preview_button');
+                                var panel = document.getElementById('blimp_invoice_email_preview_panel');
+                                if (!trigger || !panel) return;
+                                function updatePreview() {
+                                    ['from', 'to', 'subject', 'message'].forEach(function (key) {
+                                        var field = document.getElementById('blimp_invoice_email_' + key);
+                                        var target = document.getElementById('blimp_invoice_email_preview_' + key);
+                                        if (field) {
+                                            if (target) target.textContent = field.value;
+                                        }
+                                    });
+                                    panel.classList.remove('d-none');
+                                }
+                                trigger.addEventListener('click', updatePreview);
+                                ['to', 'subject', 'message'].forEach(function (key) {
+                                    var field = document.getElementById('blimp_invoice_email_' + key);
+                                    if (field) field.addEventListener('input', function () {
+                                        if (!panel.classList.contains('d-none')) updatePreview();
+                                    });
+                                });
+                            })();
+                        </script>
+                    </div></div>
+                </div>
+            </div></div>
+        </t>
+    </template>
 
 </odoo>

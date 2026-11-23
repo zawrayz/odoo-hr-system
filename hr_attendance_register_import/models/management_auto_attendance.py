@@ -20,11 +20,13 @@ MANAGEMENT_EMPLOYEE_NAMES = (
     "Administrator",
     "Mudasir",
     "Fatima Hussain",
+    "Inam Ullah",
 )
 
 MANAGEMENT_EMPLOYEE_START_DATES = {
     "Mudasir": date(2026, 7, 1),
     "Fatima Hussain": date(2026, 7, 1),
+    "Inam Ullah": date(2026, 11, 1),
 }
 
 

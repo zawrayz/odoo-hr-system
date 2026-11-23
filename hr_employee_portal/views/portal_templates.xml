@@ -1331,7 +1331,7 @@ body:has(.hr-sidebar-wrap) a[href="/my/"] .fa-home {
             <div class="hr-sidebar-subtitle">Blimp HR Portal</div>
         </div>
 
-        <div class="hr-sidebar-menu">
+        <div class="hr-sidebar-menu" t-att-data-blimp-role="'admin' if is_hr_manager else 'employee'">
             <t t-if="is_hr_manager">
                 <a href="/my/hr/admin" t-attf-class="hr-sidebar-link #{'active' if current_page == 'admin' else ''}">
                     <i class="fa fa-th-large"/>
@@ -1427,6 +1427,10 @@ body:has(.hr-sidebar-wrap) a[href="/my/"] .fa-home {
             </t>
         </div>
     </div>
+    <t t-if="is_hr_manager">
+        <link rel="stylesheet" href="/hr_employee_portal/static/src/css/blimp_admin_sections.css?v=3"/>
+        <script defer="defer" src="/hr_employee_portal/static/src/js/blimp_admin_sections.js?v=3"></script>
+    </t>
 </template>
 
     <template id="hr_employee_profile_context_strip" name="HR Employee Profile Context Strip">
@@ -4816,6 +4820,25 @@ body:has(.hr-sidebar-wrap) a[href="/my/"] .fa-home {
                         </div>
                     </div>
 
+                    <!-- BLIMP_ADMIN_3_SECTIONS_V1: Three section choices; original dashboard remains below. -->
+                    <div class="row g-3 mb-4 blimp-admin-category-cards" t-if="is_hr_manager">
+                        <div class="col-12 col-md-4">
+                            <a href="/my/hr/admin?section=finance" class="blimp-admin-category-card" data-section="finance">
+                                <i class="fa fa-money"/><strong>Finance</strong><span>Clients, Quotations, Invoices, Petty Cash</span>
+                            </a>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <a href="/my/hr/admin?section=hr" class="blimp-admin-category-card" data-section="hr">
+                                <i class="fa fa-users"/><strong>HR</strong><span>Attendance, Reports, Employees, Payroll</span>
+                            </a>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <a href="/my/hr/admin?section=assets" class="blimp-admin-category-card" data-section="assets">
+                                <i class="fa fa-cubes"/><strong>Assets</strong><span>Inventory, Requests, Transfers, Audits</span>
+                            </a>
+                        </div>
+                    </div>
+
                     <div class="row g-4 mb-4">
                         <div class="col-md-6">
                             <div class="card hr-stat-card">
@@ -5000,8 +5023,8 @@ body:has(.hr-sidebar-wrap) a[href="/my/"] .fa-home {
                                   </div>
 
                                   <div class="col-md-3">
-                                      <label class="form-label fw-bold">Official Email *</label>
-                                      <input type="email" name="work_email" class="form-control" placeholder="name@blimpglobal.com" required="required"/>
+                                      <label class="form-label fw-bold">Official Email (Optional)</label>
+                                      <input type="email" name="work_email" class="form-control" placeholder="name@blimpglobal.com"/>
                                   </div>
 
                                   <div class="col-md-3">

@@ -600,6 +600,10 @@ class HrInvoiceClient(models.Model):
         required=True,
     )
 
+    contact_person = fields.Char(
+        string='Contact Person',
+    )
+
     email = fields.Char(
         string='Email',
     )

@@ -34,7 +34,7 @@
 
                     <style>
                         .blimp-invoice-page {
-                            font-family: Arial, sans-serif;
+                            font-family: Georgia, "Times New Roman", serif;
                             color: #222222;
                             font-size: 13px;
                             padding: 0;
@@ -89,20 +89,6 @@
                             font-size: 15px;
                         }
 
-                        .draft-stamp {
-                            position: absolute;
-                            top: 95px;
-                            left: 380px;
-                            font-size: 34px;
-                            font-weight: 700;
-                            color: #8a8a8a;
-                            border: 4px solid #9a9a9a;
-                            padding: 4px 18px;
-                            transform: rotate(-12deg);
-                            opacity: 0.65;
-                            letter-spacing: 2px;
-                        }
-
                         .invoice-info-wrap {
                             width: 100%;
                             border-collapse: collapse;
@@ -142,6 +128,8 @@
                         .invoice-for-table {
                             width: 100%;
                             border-collapse: collapse;
+                            position: relative;
+                            left: -30px;
                         }
 
                         .invoice-for-label {
@@ -264,9 +252,6 @@
 
                     <div class="blimp-invoice-page">
 
-                        <t t-if="doc.state == 'draft'">
-                            <div class="draft-stamp">DRAFT</div>
-                        </t>
 
                         <table class="invoice-top">
                             <tr>

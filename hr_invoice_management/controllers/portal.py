@@ -1,12 +1,22 @@
 from datetime import datetime, timedelta
 from io import BytesIO
 from math import ceil
+import base64
+import logging
+import re
+
+from markupsafe import escape
 
 from openpyxl import Workbook
 from werkzeug.urls import url_encode
 
 from odoo import http, fields
 from odoo.http import request, content_disposition
+from .document_upload import read_uploads, save_uploads, private_file_response
+from odoo.exceptions import UserError, ValidationError
+
+
+_blimp_invoice_mail_logger = logging.getLogger(__name__)
 
 
 class HrInvoicePortal(http.Controller):
@@ -152,7 +162,6 @@ class HrInvoicePortal(http.Controller):
 
                 has_any_value = (
                     description.strip()
-                    or str(quantity).strip()
                     or str(unit_price).strip()
                 )
 
@@ -379,7 +388,7 @@ Swift Code: HABBPKKA"""
             domain,
             limit=invoices_per_page,
             offset=offset,
-            order='issue_date desc, id desc',
+            order='create_date desc, id desc',
         )
 
         query_params = {}
@@ -456,6 +465,16 @@ Swift Code: HABBPKKA"""
 
         return request.render('hr_invoice_management.hr_admin_invoice_page', values)
 
+    @http.route('/my/hr/admin/invoices/<int:invoice_id>/documents/<int:attachment_id>',
+                type='http', auth='user', website=True, methods=['GET'])
+    def admin_invoice_document(self, invoice_id, attachment_id, **kwargs):
+        if not self._is_hr_manager():
+            return request.not_found()
+        invoice = request.env['hr.invoice.management'].sudo().browse(invoice_id).exists()
+        if not invoice:
+            return request.not_found()
+        return private_file_response(invoice, attachment_id)
+
     @http.route('/my/hr/admin/invoices/create', type='http', auth='user', website=True, methods=['GET', 'POST'])
     def admin_invoice_create(self, **post):
         redirect = self._manager_redirect()
@@ -468,9 +487,15 @@ Swift Code: HABBPKKA"""
             vals, line_commands, error_message = self._build_invoice_vals(post)
 
             if not error_message:
-                vals['line_ids'] = line_commands
-                invoice = request.env['hr.invoice.management'].sudo().create(vals)
-                return request.redirect(f'/my/hr/admin/invoices/{invoice.id}?success=Invoice created successfully.')
+                try:
+                    uploads = read_uploads()
+                except ValidationError as exc:
+                    error_message = str(exc)
+                else:
+                    vals['line_ids'] = line_commands
+                    invoice = request.env['hr.invoice.management'].sudo().create(vals)
+                    save_uploads(invoice, uploads)
+                    return request.redirect(f'/my/hr/admin/invoices/{invoice.id}?success=Invoice created successfully.')
 
         form_values = self._prepare_form_values(
             post=post if request.httprequest.method == 'POST' else None
@@ -533,9 +558,15 @@ Swift Code: HABBPKKA"""
             vals, line_commands, error_message = self._build_invoice_vals(post, invoice=invoice)
 
             if not error_message:
-                vals['line_ids'] = [(5, 0, 0)] + line_commands
-                invoice.sudo().write(vals)
-                return request.redirect(f'/my/hr/admin/invoices/{invoice.id}?success=Invoice updated successfully.')
+                try:
+                    uploads = read_uploads()
+                except ValidationError as exc:
+                    error_message = str(exc)
+                else:
+                    vals['line_ids'] = [(5, 0, 0)] + line_commands
+                    invoice.sudo().write(vals)
+                    save_uploads(invoice, uploads)
+                    return request.redirect(f'/my/hr/admin/invoices/{invoice.id}?success=Invoice updated successfully.')
 
         form_values = self._prepare_form_values(
             invoice=invoice,
@@ -564,6 +595,153 @@ Swift Code: HABBPKKA"""
         }
 
         return request.render('hr_invoice_management.hr_admin_invoice_form_page', values)
+
+    @staticmethod
+    def _blimp_invoice_single_email(value):
+        value = (value or '').strip()
+        if not value or len(value) > 254:
+            return False
+        if any(char in value for char in ('\r', '\n', '\t', ' ', ',', ';', '<', '>')):
+            return False
+        if value.count('@') != 1:
+            return False
+        local, domain = value.rsplit('@', 1)
+        return bool(local and domain and '.' in domain and not domain.startswith('.') and not domain.endswith('.'))
+
+    def _blimp_invoice_email_defaults(self, invoice):
+        recipient = ((invoice.client_id.email if invoice.client_id else '') or '').strip()
+        sender = (request.env.company.email or request.env.user.email or '').strip()
+        return {
+            'sender': sender,
+            'recipient': recipient,
+            'subject': 'Invoice %s - %s' % (invoice.invoice_number, invoice.subject or invoice.client_name or 'BLIMP'),
+            'message': 'Hello,\n\nPlease find attached invoice %s for %s.\n\nRegards,\nBLIMP' % (
+                invoice.invoice_number, invoice.subject or 'your reference'),
+        }
+
+    @http.route('/my/hr/admin/invoices/<int:invoice_id>/compose-email',
+                type='http', auth='user', website=True, methods=['GET'])
+    def admin_invoice_compose_email(self, invoice_id, **kwargs):
+        redirect = self._manager_redirect()
+        if redirect:
+            return redirect
+        invoice = self._get_invoice_or_redirect(invoice_id)
+        if not invoice:
+            return request.not_found()
+        if invoice.state != 'draft':
+            return request.redirect('/my/hr/admin/invoices/%s?error=Only Draft invoices can be emailed.' % invoice.id)
+        return request.render('hr_invoice_management.hr_admin_invoice_email_compose_page', {
+            'current_page': 'admin_invoices',
+            'is_hr_manager': True,
+            'invoice': invoice,
+            'email_values': self._blimp_invoice_email_defaults(invoice),
+            'error_message': '',
+        })
+
+    @http.route('/my/hr/admin/invoices/<int:invoice_id>/preview-email-pdf',
+                type='http', auth='user', website=True, methods=['GET'])
+    def admin_invoice_preview_email_pdf(self, invoice_id, **kwargs):
+        redirect = self._manager_redirect()
+        if redirect:
+            return redirect
+        invoice = self._get_invoice_or_redirect(invoice_id)
+        if not invoice:
+            return request.not_found()
+        if invoice.state != 'draft':
+            return request.not_found()
+        try:
+            # Render the email version of the invoice without changing its state.
+            pdf, pdf_format = request.env['ir.actions.report'].sudo().with_context(
+                blimp_invoice_email_pdf=True,
+            )._render_qweb_pdf(
+                'hr_invoice_management.report_blimp_invoice_document', res_ids=[invoice.id]
+            )
+            if pdf_format != 'pdf' or not pdf or not pdf.startswith(b'%PDF-'):
+                raise UserError('Invoice PDF preview failed.')
+        except Exception:
+            _blimp_invoice_mail_logger.exception('Invoice PDF preview failed for invoice %s', invoice.id)
+            return request.redirect('/my/hr/admin/invoices/%s?error=Invoice PDF preview could not be generated.' % invoice.id)
+        safe_number = re.sub(r'[^A-Za-z0-9_.-]+', '_', str(invoice.invoice_number))
+        return request.make_response(pdf, headers=[
+            ('Content-Type', 'application/pdf'),
+            ('Content-Disposition', 'inline; filename="Invoice-%s.pdf"' % safe_number),
+            ('Cache-Control', 'no-store, private'),
+            ('X-Content-Type-Options', 'nosniff'),
+        ])
+
+    @http.route('/my/hr/admin/invoices/<int:invoice_id>/send-pdf',
+                type='http', auth='user', website=True, methods=['POST'], csrf=True)
+    def admin_invoice_send_pdf_email(self, invoice_id, **post):
+        redirect = self._manager_redirect()
+        if redirect:
+            return redirect
+        invoice = self._get_invoice_or_redirect(invoice_id)
+        if not invoice:
+            return request.not_found()
+        if post.get('confirm_send') != '1':
+            return request.not_found()
+
+        # Serialize send attempts so double-clicks cannot dispatch twice.
+        request.env.cr.execute('SELECT id FROM hr_invoice_management WHERE id = %s FOR UPDATE', (invoice.id,))
+        invoice.invalidate_recordset(['state'])
+        if invoice.state != 'draft':
+            return request.redirect('/my/hr/admin/invoices/%s?error=Only Draft invoices can be emailed.' % invoice.id)
+
+        recipient = (post.get('recipient') or '').strip()
+        sender = (request.env.company.email or request.env.user.email or '').strip()
+        subject = (post.get('subject') or '').strip()
+        message = (post.get('message') or '').strip()
+        error = ''
+        if not self._blimp_invoice_single_email(recipient):
+            error = 'Enter one valid recipient email address.'
+        elif not self._blimp_invoice_single_email(sender):
+            error = 'Configure a valid company sender email address.'
+        elif not subject or len(subject) > 200 or '\r' in subject or '\n' in subject:
+            error = 'Enter a valid subject (maximum 200 characters, one line).'
+        elif not message or len(message) > 10000:
+            error = 'Enter a message (maximum 10,000 characters).'
+        if error:
+            return request.render('hr_invoice_management.hr_admin_invoice_email_compose_page', {
+                'current_page': 'admin_invoices',
+                'is_hr_manager': True,
+                'invoice': invoice,
+                'email_values': {'sender': sender, 'recipient': recipient, 'subject': subject, 'message': message},
+                'error_message': error,
+            })
+
+        try:
+            # SMTP delivery is not transactional. Never auto-retry after an uncertain result.
+            with request.env.cr.savepoint():
+                invoice.sudo().action_mark_sent()
+                pdf, pdf_format = request.env['ir.actions.report'].sudo()._render_qweb_pdf(
+                    'hr_invoice_management.report_blimp_invoice_document', res_ids=[invoice.id]
+                )
+                if pdf_format != 'pdf' or not pdf or not pdf.startswith(b'%PDF-'):
+                    raise UserError('Invoice PDF rendering failed. Nothing was sent.')
+                attachment = request.env['ir.attachment'].sudo().create({
+                    'name': 'Invoice-%s.pdf' % invoice.invoice_number,
+                    'type': 'binary', 'datas': base64.b64encode(pdf).decode('ascii'),
+                    'res_model': 'hr.invoice.management', 'res_id': invoice.id,
+                    'mimetype': 'application/pdf', 'public': False,
+                })
+                # Escape user-entered message so it can never become active HTML.
+                safe_html = str(escape(message)).replace('\r\n', '\n').replace('\n', '<br/>')
+                mail = request.env['mail.mail'].sudo().create({
+                    'subject': subject,
+                    'email_from': sender, 'email_to': recipient,
+                    'body_html': '<div>%s</div>' % safe_html,
+                    'attachment_ids': [(4, attachment.id)],
+                    'auto_delete': False,
+                })
+                mail.send(raise_exception=True)
+                mail.invalidate_recordset(['state'])
+                if mail.state != 'sent':
+                    raise UserError('Odoo could not confirm that the invoice email was sent.')
+                invoice._add_history('sent', 'Invoice PDF emailed to %s.' % recipient)
+        except Exception:
+            _blimp_invoice_mail_logger.exception('Invoice PDF email failed for invoice %s', invoice.id)
+            return request.redirect('/my/hr/admin/invoices/%s?error=Invoice PDF/email not confirmed. Check mail logs and recipient delivery before retrying.' % invoice.id)
+        return request.redirect('/my/hr/admin/invoices/%s?success=Invoice PDF emailed successfully.' % invoice.id)
 
     @http.route('/my/hr/admin/invoices/<int:invoice_id>/mark-sent', type='http', auth='user', website=True, methods=['POST'])
     def admin_invoice_mark_sent(self, invoice_id, **post):
@@ -625,6 +803,8 @@ Swift Code: HABBPKKA"""
 
         client_name = (post.get('quick_client_name') or '').strip()
         client_email = (post.get('quick_client_email') or '').strip()
+        client_contact_person = (post.get('quick_client_contact_person') or '').strip()
+        client_address = (post.get('quick_client_address') or '').strip()
         client_phone = (post.get('quick_client_phone') or '').strip()
         client_ntn = (post.get('quick_client_ntn') or '').strip()
         return_url = post.get('return_url') or '/my/hr/admin/invoices/create'
@@ -649,6 +829,8 @@ Swift Code: HABBPKKA"""
             client = request.env['hr.invoice.client'].sudo().create({
                 'name': client_name,
                 'email': client_email,
+                'contact_person': client_contact_person,
+                'address': client_address,
                 'phone': client_phone,
                 'ntn': client_ntn,
                 'active': True,

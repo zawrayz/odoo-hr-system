@@ -1,0 +1,47 @@
+/* BLIMP ADMIN SECTIONS V1 — only manager sidebar and admin dashboard cards */
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-section-trigger {font-weight: 700;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-section-trigger .blimp-section-chevron {margin-left:auto; font-size:12px; opacity:.7; width:14px;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-section-tree {padding: 3px 0 9px 17px; border-left:2px solid #d8eaf9; margin:0 0 8px 20px;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-section-tree[hidden] {display:none!important;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-leaf {display:flex; align-items:center; gap:9px; min-width:0; padding:10px 8px; margin:2px 0; border-radius:9px; color:#344054; text-decoration:none; font-size:14px; line-height:1.35;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-leaf:hover {color:#0d6fb8; background:#eef7fd;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-leaf.active {color:#0d6fb8; background:#e8f4fc; font-weight:700;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-leaf i {flex:none; width:18px; text-align:center;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-leaf span {min-width:0; overflow-wrap:anywhere;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-no-links {padding:9px 8px; font-size:13px; color:#667085;}
+.blimp-admin-category-card {display:flex; flex-direction:column; align-items:center; justify-content:center; gap:11px; text-align:center; border:1px solid #dfebf6; border-radius:16px; padding:25px 12px; background:#fff; color:#155f9b; text-decoration:none; min-height:152px; box-shadow:0 4px 17px rgba(15,83,140,.06); transition:box-shadow .15s ease,transform .15s ease;}
+.blimp-admin-category-card:hover,.blimp-admin-category-card.blimp-admin-category-active {color:#0d6fb8; background:#eef7ff; box-shadow:0 6px 20px rgba(15,83,140,.11); transform:translateY(-1px);}
+.blimp-admin-category-card i {font-size:30px;}
+.blimp-admin-category-card strong {font-size:19px;}
+.blimp-admin-category-card span {font-size:13px; color:#667085;}
+
+.blimp-admin-category-panel {border:1px solid #e2e9f0; border-radius:16px; background:#fff; padding:25px; margin-bottom:24px;}
+.blimp-admin-category-panel h3 {font-weight:700; font-size:23px; margin:0 0 8px;}
+.blimp-admin-category-panel p {color:#667085; margin-bottom:18px;}
+.blimp-admin-category-quicklinks {display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px;}
+.blimp-admin-category-quicklink {padding:15px 16px; color:#126cac; border:1px solid #d5e7f7; border-radius:10px; font-weight:600; background:#f9fcff; text-decoration:none;}
+.blimp-admin-category-quicklink:hover {color:#074d83; background:#e8f4fc; border-color:#abd3f2;}
+
+/* BLIMP FINANCE INVOICES TREE V2 — strictly inside the admin Finance menu */
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-invoices-group {margin:2px 0 10px; min-width:0;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-invoices-trigger {display:flex; width:100%; align-items:center; gap:9px; padding:10px 8px; border:0; border-radius:9px; background:transparent; text-align:left; color:#263c53; font-size:14px; line-height:1.35; font-weight:700; cursor:pointer;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-invoices-trigger:hover,.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-invoices-trigger:focus-visible {background:#eaf4fd; color:#0d6fb8;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-invoices-trigger > i:first-child {flex:none; width:18px; text-align:center;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-invoices-trigger > span {flex:1; min-width:0;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-invoices-chevron {margin-left:auto; flex:none; font-size:11px; opacity:.65;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-invoices-children {margin:2px 0 4px 12px; padding-left:10px; border-left:2px solid #d6e8fa; min-width:0;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-invoices-children[hidden] {display:none!important;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-invoices-children .blimp-admin-invoice-child {padding:9px 6px; font-weight:500;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-invoices-children .blimp-admin-invoice-child.active {font-weight:700;}
+
+/* BLIMP NESTED FINANCE / HR TREES V3 — manager-only vertical submenu groups. */
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-branch {min-width:0; margin:3px 0 7px;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-branch-row {display:flex; align-items:center; gap:2px; min-width:0; border-radius:9px;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-branch-row .blimp-admin-branch-parent {flex:1 1 auto; min-width:0; margin:0; font-weight:700;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-branch-toggle {flex:0 0 32px; width:32px; min-height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer; border:0; border-radius:8px; color:#64748b; background:transparent;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-branch-toggle:hover,.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-branch-toggle:focus-visible {color:#0d6fb8; background:#eaf4fd; outline-offset:2px;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-branch-toggle i {font-size:11px;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-branch-children {min-width:0; margin:2px 0 4px 14px; padding:0 0 0 10px; border-left:2px solid #d6e8fa;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-branch-children[hidden] {display:none!important;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-branch-children .blimp-admin-branch-child {margin:2px 0; padding:9px 6px; font-weight:500; font-size:14px;}
+.hr-sidebar-menu[data-blimp-role="admin"] .blimp-admin-branch-children .blimp-admin-branch-child.active {font-weight:700;}

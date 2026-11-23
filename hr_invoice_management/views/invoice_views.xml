@@ -11,6 +11,7 @@
         <field name="arch" type="xml">
             <list string="Invoice Clients">
                 <field name="name"/>
+                <field name="contact_person"/>
                 <field name="email"/>
                 <field name="phone"/>
                 <field name="ntn"/>
@@ -28,6 +29,7 @@
                     <group string="Client Details">
                         <group>
                             <field name="name" required="1"/>
+                            <field name="contact_person"/>
                             <field name="email"/>
                             <field name="phone"/>
                             <field name="ntn"/>
@@ -48,6 +50,7 @@
         <field name="arch" type="xml">
             <search string="Invoice Clients">
                 <field name="name"/>
+                <field name="contact_person"/>
                 <field name="email"/>
                 <field name="phone"/>
                 <field name="ntn"/>
