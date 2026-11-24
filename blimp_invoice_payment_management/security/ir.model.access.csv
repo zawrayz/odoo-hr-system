@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_blimp_invoice_payment_manager,access.blimp.invoice.payment.manager,model_blimp_invoice_payment,hr.group_hr_manager,1,0,1,0

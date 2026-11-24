@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_blimp_quotation" model="report.paperformat">
+        <field name="name">BLIMP Quotation A4</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">8</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+    <record id="action_report_quotation" model="ir.actions.report">
+        <field name="name">BLIMP Quotation / Estimate</field>
+        <field name="model">blimp.quotation</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">blimp_quotation_management.report_quotation_document</field>
+        <field name="report_file">blimp_quotation_management.report_quotation_document</field>
+        <field name="print_report_name">'Quotation - %s' % object.quotation_number</field>
+        <field name="binding_model_id" ref="model_blimp_quotation"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="blimp_quotation_management.paperformat_blimp_quotation"/>
+    </record>
+    <template id="report_quotation_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <div class="page">
+                    <style>
+                        .blimp-estimate-page { font-family: Georgia, "Times New Roman", serif; color: #222222; font-size: 13px; padding: 0; line-height: 1.35; }
+                        .blimp-estimate-page .invoice-top { width: 100%; border-collapse: collapse; margin-bottom: 42px; }
+                        .blimp-estimate-page .invoice-top td { vertical-align: top; }
+                        .blimp-estimate-page .logo-cell { width: 55%; }
+                        .blimp-estimate-page .from-cell { width: 45%; padding-left: 20px; }
+                        .blimp-estimate-page .blimp-logo { width: 220px; max-height: 95px; }
+                        .blimp-estimate-page .from-table { width: 100%; border-collapse: collapse; }
+                        .blimp-estimate-page .from-label { width: 55px; color: #666666; font-size: 13px; vertical-align: top; padding-top: 2px; }
+                        .blimp-estimate-page .from-detail { border-left: 1px solid #999999; padding-left: 12px; color: #222222; line-height: 1.35; }
+                        .blimp-estimate-page .from-detail strong { font-size: 14px; font-weight: 600; letter-spacing: 0.35px; }
+                        .blimp-estimate-page .invoice-info-wrap { width: 100%; border-collapse: collapse; margin-bottom: 44px; }
+                        .blimp-estimate-page .invoice-info-left { width: 55%; vertical-align: top; }
+                        .blimp-estimate-page .invoice-info-right { width: 45%; vertical-align: top; padding-left: 20px; }
+                        .blimp-estimate-page .invoice-meta-table { border-collapse: collapse; width: 100%; }
+                        .blimp-estimate-page .invoice-meta-table th { width: 95px; text-align: left; font-weight: 400; color: #666666; padding: 6px 10px 6px 0; border-right: 1px solid #999999; }
+                        .blimp-estimate-page .invoice-meta-table td { font-weight: 600; font-size: 12px; padding: 6px 0 6px 12px; }
+                        .blimp-estimate-page .invoice-for-table { width: 100%; border-collapse: collapse; position: relative; left: -30px; }
+                        .blimp-estimate-page .invoice-for-label { width: 85px; color: #666666; font-size: 13px; vertical-align: top; padding-top: 3px; }
+                        .blimp-estimate-page .invoice-for-value { border-left: 1px solid #999999; padding-left: 12px; font-weight: 600; font-size: 13px; }
+                        .blimp-estimate-page .items-table { width: 100%; border-collapse: collapse; margin-bottom: 26px; }
+                        .blimp-estimate-page .items-table th { font-weight: 600; font-size: 12px; text-align: left; padding: 8px 8px; border-bottom: 1px solid #aaaaaa; border-right: 1px solid #cccccc; }
+                        .blimp-estimate-page .items-table th:last-child { border-right: 0; }
+                        .blimp-estimate-page .items-table td { padding: 8px 8px; border-bottom: 1px solid #dddddd; border-right: 1px solid #dddddd; vertical-align: top; }
+                        .blimp-estimate-page .items-table td:last-child { border-right: 0; }
+                        .blimp-estimate-page .text-right { text-align: right; }
+                        .blimp-estimate-page .totals-wrap { width: 100%; border-collapse: collapse; margin-top: 8px; margin-bottom: 64px; }
+                        .blimp-estimate-page .totals-left { width: 62%; }
+                        .blimp-estimate-page .totals-right { width: 38%; }
+                        .blimp-estimate-page .totals-table { width: 100%; border-collapse: collapse; }
+                        .blimp-estimate-page .totals-table th { text-align: right; font-weight: 400; color: #555555; padding: 5px 12px 5px 0; }
+                        .blimp-estimate-page .totals-table td { text-align: right; font-weight: 600; font-size: 12px; padding: 5px 4px; }
+                        .blimp-estimate-page .amount-due-row th, .blimp-estimate-page .amount-due-row td { border-top: 2px solid #222222; padding-top: 11px; font-size: 15px; color: #222222; font-weight: 600; }
+                        .blimp-estimate-page .notes-section { border-top: 1px solid #aaaaaa; padding-top: 8px; margin-top: 10px; }
+                        .blimp-estimate-page .notes-title { font-weight: 700; margin-bottom: 14px; }
+                        .blimp-estimate-page .notes-text { white-space: pre-wrap; line-height: 1.35; color: #222222; }
+                        .blimp-estimate-page .footer-page { position: fixed; bottom: 8px; left: 0; right: 0; text-align: center; font-size: 12px; color: #222222; }
+                    </style>
+                    <div class="blimp-estimate-page">
+                        <table class="invoice-top">
+                            <tr>
+                                <td class="logo-cell">
+                                    <t t-set="blimp_logo_src" t-value="doc.get_blimp_logo_data_uri()"/>
+                                    <t t-if="blimp_logo_src"><img class="blimp-logo" t-att-src="blimp_logo_src"/></t>
+                                    <t t-else=""><div style="font-size: 46px; font-weight: 800; color: #0d6fb8;">blimp</div></t>
+                                </td>
+                                <td class="from-cell">
+                                    <table class="from-table"><tr>
+                                        <td class="from-label">From</td>
+                                        <td class="from-detail">
+                                            <strong>Blimp Digital Marketing &amp; PR</strong><br/>
+                                            Office # 2, Basement, My Health<br/>
+                                            Wellness Centre,<br/>
+                                            Adjacent Taroon Hall, Jamrud Road,<br/>
+                                            Peshawar<br/>
+                                            T: 091 581 1991<br/>
+                                            E: hello@blimp.pk<br/><br/>
+                                            NTN: 4146511-3<br/>
+                                            KPRA STRN: K4146511-3
+                                        </td>
+                                    </tr></table>
+                                </td>
+                            </tr>
+                        </table>
+                        <table class="invoice-info-wrap">
+                            <tr>
+                                <td class="invoice-info-left">
+                                    <table class="invoice-meta-table">
+                                        <tr><th>Estimate ID</th><td t-esc="doc.quotation_number"/></tr>
+                                        <tr><th>Issue Date</th><td><span t-if="doc.quotation_date" t-esc="doc.quotation_date.strftime('%d/%m/%Y')"/></td></tr>
+                                        <tr><th>Subject</th><td t-esc="doc.subject"/></tr>
+                                    </table>
+                                </td>
+                                <td class="invoice-info-right">
+                                    <table class="invoice-for-table"><tr>
+                                        <td class="invoice-for-label">Estimate For</td>
+                                        <td class="invoice-for-value" t-esc="doc.client_id.name"/>
+                                    </tr></table>
+                                </td>
+                            </tr>
+                        </table>
+                        <table class="items-table">
+                            <thead><tr>
+                                <th style="width: 13%;">Item Type</th>
+                                <th>Description</th>
+                                <th style="width: 10%;" class="text-right">Quantity</th>
+                                <th style="width: 14%;" class="text-right">Unit Price</th>
+                                <th style="width: 14%;" class="text-right">Amount</th>
+                            </tr></thead>
+                            <tbody>
+                                <tr t-foreach="doc.line_ids" t-as="line">
+                                    <td t-esc="dict(line._fields['item_type'].selection).get(line.item_type, line.item_type)"/>
+                                    <td t-esc="line.description"/>
+                                    <td class="text-right" t-esc="'%.2f' % (line.quantity or 0.0)"/>
+                                    <td class="text-right"><span>Rs. </span><span t-esc="'%.2f' % (line.unit_price or 0.0)"/></td>
+                                    <td class="text-right"><span>Rs. </span><span t-esc="'%.2f' % (line.amount or 0.0)"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <table class="totals-wrap"><tr>
+                            <td class="totals-left"/>
+                            <td class="totals-right">
+                                <table class="totals-table">
+                                    <tr><th>Gross Amount</th><td><span>Rs. </span><span t-esc="'%.2f' % (doc.amount_gross or 0.0)"/></td></tr>
+                                    <tr t-if="doc.apply_discount"><th>
+                                        Discount<t t-if="doc.discount_mode == 'manual'"> (Manual)</t><t t-if="doc.discount_mode == 'percentage'"> (<t t-esc="'{:.2f}%'.format(doc.discount_percentage or 0.0)"/>)</t>
+                                    </th><td><span>- Rs. </span><span t-esc="'%.2f' % (doc.amount_discount or 0.0)"/></td></tr>
+                                    <tr t-if="doc.apply_discount"><th>Net Amount</th><td><span>Rs. </span><span t-esc="'%.2f' % (doc.amount_net or 0.0)"/></td></tr>
+                                    <tr><th>Sales Tax (<t t-esc="'{:.2f}%'.format(doc.sales_tax_percent or 0.0)"/>)</th><td><span>Rs. </span><span t-esc="'%.2f' % (doc.amount_tax or 0.0)"/></td></tr>
+                                    <tr class="amount-due-row"><th>Estimated Total</th><td><span>Rs. </span><span t-esc="'%.2f' % (doc.amount_total or 0.0)"/></td></tr>
+                                </table>
+                            </td>
+                        </tr></table>
+                        <div class="notes-section">
+                            <div class="notes-title">Notes</div>
+                            <div class="notes-text" t-esc="doc.notes or '-'"/>
+                        </div>
+                        <div class="footer-page">Page 1 of 1</div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

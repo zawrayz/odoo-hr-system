@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="invoice_quotation_source_link"
+              inherit_id="hr_invoice_management.hr_admin_invoice_view_page"
+              name="Invoice Source Quotation Reference">
+        <xpath expr="//h1[contains(@class, 'hr-page-title')]" position="after">
+            <p t-if="invoice.quotation_id" class="mt-1 mb-2 text-muted">
+                From Approved Quotation:
+                <a t-att-href="'/my/hr/admin/quotations/%s' % invoice.quotation_id.id">
+                    <t t-esc="invoice.quotation_id.quotation_number"/>
+                </a>
+            </p>
+        </xpath>
+    </template>
+</odoo>

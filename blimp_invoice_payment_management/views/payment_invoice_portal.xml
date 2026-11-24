@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="phase3a_invoice_view" inherit_id="hr_invoice_management.hr_admin_invoice_view_page" name="BLIMP invoice payment panel">
+        <!-- Replaces untracked one-click Mark Paid with an auditable payment form. -->
+        <xpath expr="//form[contains(@t-att-action, 'mark-paid')]" position="replace"/>
+        <xpath expr="//form[contains(@t-att-action, 'reset-draft')]" position="attributes">
+            <attribute name="t-if">invoice.state != 'draft' and not invoice.payment_ids and not invoice.amount_paid</attribute>
+        </xpath>
+        <xpath expr="//form[contains(@t-att-action, '/cancel')]" position="attributes">
+            <attribute name="t-if">invoice.state != 'cancelled' and not invoice.payment_ids and not invoice.amount_paid</attribute>
+        </xpath>
+        <xpath expr="//a[contains(@t-att-href, '/edit')]" position="attributes">
+            <attribute name="t-if">not invoice.payment_ids</attribute>
+        </xpath>
+        <xpath expr="//span[@t-if=&quot;invoice.state == 'sent'&quot;]" position="after">
+            <span t-if="invoice.state == 'partial'" class="badge bg-warning text-dark ms-2">Partially Paid</span>
+        </xpath>
+        <xpath expr="//h3[normalize-space()='Invoice History']" position="before">
+            <div class="mb-4">
+                <h3 class="hr-subsection-title">Payment Management</h3>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4"><div class="border rounded p-3">
+                        <div class="text-muted">Invoice Total</div>
+                        <div class="fw-bold" t-esc="format_amount(invoice.amount_total)"/>
+                    </div></div>
+                    <div class="col-md-4"><div class="border rounded p-3">
+                        <div class="text-muted">Paid to Date</div>
+                        <div class="fw-bold text-success" t-esc="format_amount(invoice.amount_paid)"/>
+                    </div></div>
+                    <div class="col-md-4"><div class="border rounded p-3">
+                        <div class="text-muted">Outstanding</div>
+                        <div class="fw-bold" t-esc="format_amount(invoice.amount_due)"/>
+                    </div></div>
+                </div>
+                <t t-if="invoice.state in ('sent', 'partial') and invoice.amount_due &gt; 0">
+                    <form t-att-action="'/my/hr/admin/invoices/%s/record-payment' % invoice.id" method="post" class="p-3 border rounded mb-4">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <h5 class="mb-3">Record Payment</h5>
+                        <div class="row g-3">
+                            <div class="col-md-3"><label class="form-label">Amount (Rs.) *</label>
+                                <input class="form-control" name="amount" type="number" min="0.01" step="0.01"
+                                       t-att-max="'%.2f' % invoice.amount_due" required="required"/>
+                            </div>
+                            <div class="col-md-3"><label class="form-label">Payment Date *</label>
+                                <input class="form-control" name="payment_date" type="date"
+                                        required="required"/>
+                            </div>
+                            <div class="col-md-3"><label class="form-label">Method *</label>
+                                <select class="form-select" name="payment_method" required="required">
+                                    <option value="bank">Bank Transfer</option>
+                                    <option value="cash">Cash</option>
+                                    <option value="cheque">Cheque</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3"><label class="form-label">Reference</label>
+                                <input class="form-control" name="reference" type="text" maxlength="140" placeholder="Transfer ID / receipt"/>
+                            </div>
+                            <div class="col-md-9"><label class="form-label">Notes</label>
+                                <input class="form-control" name="note" type="text" maxlength="250" placeholder="Optional"/>
+                            </div>
+                            <div class="col-md-3 d-flex align-items-end">
+                                <button type="submit" class="btn btn-success w-100">Record Payment</button>
+                            </div>
+                        </div>
+                    </form>
+                </t>
+                <t t-if="invoice.state == 'draft'"><p class="text-muted">Mark this Draft invoice as Sent before recording a payment.</p></t>
+                <t t-if="invoice.state == 'cancelled'"><p class="text-muted">Cancelled invoices cannot receive payments.</p></t>
+                <t t-if="invoice.state == 'paid'"><p class="text-success">This invoice is fully paid.</p></t>
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <h5 class="mb-0">Payment Ledger</h5>
+                    <a t-if="invoice.payment_ids.filtered(lambda p: p.state == 'deleted')"
+                       t-att-href="'/my/hr/admin/invoices/%s' % invoice.id if request.params.get('show_deleted') == '1' else '/my/hr/admin/invoices/%s?show_deleted=1' % invoice.id"
+                       class="btn btn-sm btn-outline-secondary">
+                        <t t-if="request.params.get('show_deleted') == '1'">Hide Deleted</t>
+                        <t t-else="">Show Deleted</t>
+                    </a>
+                </div>
+                <!-- BLIMP_LEDGER_LAYOUT_V2: scoped presentation-only improvements. -->
+                <style type="text/css">
+                    .blimp-ledger-scroll {width:100%; max-width:100%; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; scrollbar-width:thin;}
+                    .blimp-ledger-table {min-width:1187px; width:100%; table-layout:fixed; border-collapse:collapse; margin-bottom:0;}
+                    .blimp-ledger-table th, .blimp-ledger-table td {padding:10px 11px; vertical-align:middle; font-size:0.95rem; line-height:1.5;}
+                    .blimp-ledger-table th {white-space:nowrap; font-weight:700; background:#fafbfd;}
+                    .blimp-ledger-table td {overflow-wrap:break-word; word-break:normal;}
+                    .blimp-ledger-table td:nth-child(1), .blimp-ledger-table td:nth-child(2),
+                    .blimp-ledger-table td:nth-child(3), .blimp-ledger-table td:nth-child(6),
+                    .blimp-ledger-table td:nth-child(7), .blimp-ledger-table td:nth-child(8) {white-space:nowrap;}
+                    .blimp-ledger-table td:nth-child(7) {text-align:center;}
+                    .blimp-ledger-reference {display:flex; flex-direction:column; gap:3px; overflow-wrap:anywhere; white-space:normal;}
+                    .blimp-ledger-reference-line {display:block; overflow-wrap:anywhere; word-break:normal;}
+                    .blimp-ledger-note {white-space:normal; overflow-wrap:anywhere;}
+                    .blimp-ledger-actions-wrap {display:flex; flex-wrap:nowrap; align-items:center; gap:8px;}
+                    .blimp-ledger-actions-wrap .btn {white-space:nowrap; flex-shrink:0; min-width:65px; padding:5px 9px;}
+                </style>
+                <div class="table-responsive blimp-ledger-scroll" t-if="invoice.payment_ids.filtered(lambda p: p.state != 'deleted') or request.params.get('show_deleted') == '1'">
+                    <table class="table table-bordered table-sm align-middle blimp-ledger-table">
+                        <colgroup>
+                            <col style="width:115px;"/>
+                            <col style="width:132px;"/>
+                            <col style="width:122px;"/>
+                            <col style="width:245px;"/>
+                            <col style="width:140px;"/>
+                            <col style="width:140px;"/>
+                            <col style="width:113px;"/>
+                            <col style="width:180px;"/>
+                        </colgroup>
+                        <thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th><th>Notes</th><th>Recorded By</th><th class="text-center">Status</th><th>Actions</th></tr></thead>
+                        <tbody>
+                            <t t-foreach="invoice.payment_ids" t-as="payment"><tr t-if="payment.state != 'deleted' or request.params.get('show_deleted') == '1'">
+                                <td t-esc="payment.payment_date"/>
+                                <td t-esc="format_amount(payment.amount)"/>
+                                <td t-esc="payment.payment_method_label"/>
+                                <td>
+                                    <div t-if="payment.reference" class="blimp-ledger-reference" t-att-title="payment.reference">
+                                        <t t-foreach="payment.reference.split(' | ')" t-as="segment">
+                                            <span class="blimp-ledger-reference-line" t-esc="segment.strip()"/>
+                                        </t>
+                                    </div>
+                                    <span t-else="">-</span>
+                                </td>
+                                <td class="blimp-ledger-note" t-esc="payment.note or '-'"/>
+                                <td t-esc="payment.recorded_by.name or '-'"/>
+                                <td>
+                                    <span t-if="payment.state == 'active'" class="badge bg-success">Active</span>
+                                    <span t-elif="payment.state == 'cancelled'" class="badge bg-warning text-dark">Cancelled</span>
+                                    <span t-else="" class="badge bg-secondary">Deleted</span>
+                                </td>
+                                <td>
+                                    <div class="blimp-ledger-actions-wrap">
+                                        <t t-if="payment.state == 'active'">
+                                            <button type="button" class="btn btn-sm btn-outline-warning"
+                                                    data-bs-toggle="modal" t-att-data-bs-target="'#blimpCancelPayment%s' % payment.id">Cancel</button>
+                                        </t>
+                                        <button t-if="payment.state != 'deleted'" type="button" class="btn btn-sm btn-outline-danger"
+                                                data-bs-toggle="modal" t-att-data-bs-target="'#blimpDeletePayment%s' % payment.id">Delete</button>
+                                        <span t-if="payment.state == 'deleted'" class="text-muted small">—</span>
+                                    </div>
+                                </td>
+                            </tr></t>
+                        </tbody>
+                    </table>
+                </div>
+                <p t-if="not invoice.payment_ids.filtered(lambda p: p.state != 'deleted') and request.params.get('show_deleted') != '1'" class="text-muted">No payment entries in the current ledger. Deleted entries remain available under Show Deleted.</p>
+                <t t-foreach="invoice.payment_ids" t-as="payment">
+                    <t t-if="payment.state != 'deleted'">
+                        <div t-if="payment.state == 'active'" class="modal fade" t-att-id="'blimpCancelPayment%s' % payment.id" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+                                <div class="modal-header"><h5 class="modal-title">Cancel Payment?</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"/></div>
+                                <div class="modal-body">
+                                    <p>Really cancel this payment of <strong t-esc="format_amount(payment.amount)"/>?</p>
+                                    <p class="text-muted mb-0">The amount will be reversed on the invoice and this payment will remain in the audit ledger.</p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep Payment</button>
+                                    <form method="post" t-att-action="'/my/hr/admin/invoices/%s/ledger/%s/cancel' % (invoice.id, payment.id)">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <input type="hidden" name="confirmation" value="CANCEL"/>
+                                        <button type="submit" class="btn btn-danger">Cancel Payment</button>
+                                    </form>
+                                </div>
+                            </div></div>
+                        </div>
+                        <div class="modal fade" t-att-id="'blimpDeletePayment%s' % payment.id" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+                                <div class="modal-header"><h5 class="modal-title">Delete Payment?</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"/></div>
+                                <div class="modal-body">
+                                    <p>Really delete this payment of <strong t-esc="format_amount(payment.amount)"/>?</p>
+                                    <p class="text-danger mb-0">If active, the payment is reversed first. It disappears from the normal ledger but an audit copy is retained.</p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep Payment</button>
+                                    <form method="post" t-att-action="'/my/hr/admin/invoices/%s/ledger/%s/delete' % (invoice.id, payment.id)">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <input type="hidden" name="confirmation" value="DELETE"/>
+                                        <button type="submit" class="btn btn-danger">Delete Payment</button>
+                                    </form>
+                                </div>
+                            </div></div>
+                        </div>
+                    </t>
+                </t>
+                <p t-if="invoice.opening_paid_amount &gt; 0" class="small text-muted">
+                    Legacy paid amount before this payment ledger:
+                    <strong t-esc="format_amount(invoice.opening_paid_amount)"/>.
+                    Preserved from existing records, without inventing payment history.
+                </p>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="phase3a_invoice_list" inherit_id="hr_invoice_management.hr_admin_invoice_page" name="BLIMP partial payment status badge">
+        <xpath expr="//span[@t-if=&quot;invoice.state == 'sent'&quot;]" position="after">
+            <span t-if="invoice.state == 'partial'" class="badge bg-warning text-dark">Partially Paid</span>
+        </xpath>
+    </template>
+</odoo>

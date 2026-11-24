@@ -1,0 +1,18 @@
+.blimp-quote-status { display:inline-block; font-size:.75rem; padding:.4rem .7rem; vertical-align:middle; border-radius:1rem; }
+.blimp-quote-draft { background:#e8edf2; color:#3b4858; }
+.blimp-quote-sent { background:#e3f0ff; color:#145da0; }
+.blimp-quote-approved { background:#ddf5e5; color:#176338; }
+.blimp-quote-rejected { background:#fee5e4; color:#9f2924; }
+.blimp-quote-line-table th { white-space:nowrap; }
+.blimp-quote-line-table td { min-width:110px; }
+.blimp-quote-line-table td:nth-child(2) { min-width:225px; }
+.blimp-quote-line-table td:nth-child(5) { min-width:125px; }
+.blimp-quote-total { border:1px solid #dce5ee; border-radius:12px; padding:14px; height:100%; display:flex; flex-direction:column; gap:7px; }
+.blimp-quote-total span { color:#667789; }
+.blimp-quote-total strong { font-size:1.15rem; }
+.blimp-quote-detail-totals { width:min(100%,390px); }
+#blimpQuoteClientModal .modal-dialog { max-width:680px; margin:1rem auto; }
+#blimpQuoteClientModal .modal-content { max-height:calc(100dvh - 2rem); display:flex; flex-direction:column; overflow:hidden; }
+#blimpQuoteClientModal .modal-content form { display:flex; flex-direction:column; min-height:0; }
+#blimpQuoteClientModal .modal-body { overflow-y:auto; min-height:0; }
+#blimpQuoteClientModal .modal-footer { display:flex; justify-content:flex-end; align-items:center; gap:.7rem; flex-shrink:0; padding:1rem; }

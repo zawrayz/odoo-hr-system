@@ -1,0 +1,401 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Add Quotation Management alongside the existing invoice sidebar link. -->
+    <template id="quotation_sidebar_inherit" inherit_id="hr_employee_portal.hr_employee_sidebar"
+              name="BLIMP Quotation Sidebar">
+        <xpath expr="//t[@t-if='is_hr_manager']/div[contains(@class, 'hr-sidebar-submenu')]"
+               position="after">
+            <a href="/my/hr/admin/quotations"
+               t-attf-class="hr-sidebar-link #{'active' if current_page == 'admin_quotations' else ''}">
+                <i class="fa fa-file-text-o"/>
+                <span>Quotation Management</span>
+            </a>
+        </xpath>
+    </template>
+
+    <!-- CSS-only correction to the existing Client quick-create modal: no change to invoice logic. -->
+    <template id="invoice_client_footer_layout_fix"
+              inherit_id="hr_invoice_management.hr_admin_invoice_form_page"
+              name="BLIMP Invoice Client Popup Footer Fix">
+        <xpath expr="//div[@id='hrQuickClientModal']" position="before">
+            <style type="text/css">
+                #hrQuickClientModal .modal-dialog { margin: 1.25rem auto; max-width: 680px; }
+                #hrQuickClientModal .modal-content { display: flex; flex-direction: column; max-height: calc(100dvh - 2.5rem); overflow: hidden; }
+                #hrQuickClientModal .modal-content &gt; form { display: flex; flex-direction: column; min-height: 0; }
+                #hrQuickClientModal .modal-body { min-height: 0; overflow-y: auto; padding: 1.25rem 1.5rem; }
+                #hrQuickClientModal .modal-header { flex-shrink: 0; padding: 1rem 1.5rem; }
+                #hrQuickClientModal .modal-footer { flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .75rem; margin: 0; padding: .9rem 1.5rem; background: #fff; border-top: 1px solid #e5eaf0; }
+                #hrQuickClientModal .modal-footer .btn,
+                #hrQuickClientModal .modal-footer .hr-request-btn { position: static; margin: 0 !important; min-height: 42px; padding: .55rem 1.2rem; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; line-height: 1.3; }
+                @media (max-width: 575px) {
+                    #hrQuickClientModal .modal-dialog { margin: .5rem; }
+                    #hrQuickClientModal .modal-content { max-height: calc(100dvh - 1rem); }
+                    #hrQuickClientModal .modal-body { padding: 1rem; }
+                    #hrQuickClientModal .modal-footer { padding: .75rem 1rem; }
+                }
+            </style>
+        </xpath>
+    </template>
+
+    <template id="portal_quotation_list" name="BLIMP Quotations">
+        <t t-call="portal.portal_layout">
+            <t t-set="current_page" t-value="'admin_quotations'"/>
+            <t t-call="hr_employee_portal.hr_employee_portal_shared_styles"/>
+            <link rel="stylesheet" href="/blimp_quotation_management/static/src/css/quotation.css"/>
+            <div class="container oe_structure mt-4 mb-5">
+                <div class="hr-layout-row">
+                    <div class="hr-sidebar-wrap"><t t-call="hr_employee_portal.hr_employee_sidebar"/></div>
+                    <div class="hr-content-wrap">
+                        <a href="/my/hr/admin" class="hr-back-link"><i class="fa fa-arrow-left"/> Back to Admin Dashboard</a>
+                        <div class="card hr-page-header-card mb-4"><div class="card-body d-flex justify-content-between align-items-start flex-wrap gap-3">
+                            <div><h1 class="hr-page-title">Quotation Management</h1><p class="hr-page-subtitle">Create and track client quotations and estimates.</p></div>
+                            <a href="/my/hr/admin/quotations/create" class="hr-request-btn"><i class="fa fa-plus"/> Create Quotation</a>
+                        </div></div>
+                        <div class="card hr-content-card mb-4"><div class="card-body">
+                            <form method="get" action="/my/hr/admin/quotations">
+                                <div class="row g-3 align-items-end">
+                                    <div class="col-lg-3"><label class="form-label fw-bold">Status</label>
+                                        <select name="state" class="form-select">
+                                            <option value="">All Status</option>
+                                            <t t-foreach="status_options" t-as="s">
+                                                <option t-att-value="s[0]" t-att-selected="'selected' if state_filter == s[0] else None"><t t-esc="s[1]"/></option>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <div class="col-lg-3"><label class="form-label fw-bold">Quotation Month</label>
+                                        <input type="month" class="form-control" name="month" t-att-value="month_filter"/>
+                                    </div>
+                                    <div class="col-lg-3"><label class="form-label fw-bold">Search</label>
+                                        <input type="text" class="form-control" name="search" placeholder="QT number, client, subject" t-att-value="search_filter"/>
+                                    </div>
+                                    <div class="col-lg-3"><button class="hr-request-btn w-100 justify-content-center" type="submit"><i class="fa fa-filter"/> Apply</button></div>
+                                </div>
+                            </form>
+                        </div></div>
+                        <div class="card hr-content-card"><div class="card-body">
+                            <h3 class="hr-subsection-title">Quotations</h3>
+                            <div class="table-responsive"><table class="table table-bordered table-hover align-middle">
+                                <thead><tr><th>Quotation #</th><th>Client</th><th>Subject</th><th>Date</th><th>Status</th><th class="text-end">Total</th><th>Action</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="quotations" t-as="q">
+                                        <td><strong t-esc="q.quotation_number"/></td>
+                                        <td t-esc="q.client_id.name"/>
+                                        <td t-esc="q.subject"/>
+                                        <td t-esc="q.quotation_date"/>
+                                        <td><span t-attf-class="badge rounded-pill blimp-quote-status blimp-quote-#{q.state} #{'bg-success text-white' if q.state == 'approved' else 'bg-danger text-white' if q.state == 'rejected' else 'bg-info text-dark' if q.state == 'sent' else 'bg-secondary text-white'}" t-esc="dict(q._fields['state'].selection).get(q.state, q.state)"/></td>
+                                        <td class="text-end">Rs. <t t-esc="'{:,.2f}'.format(q.amount_total)"/></td>
+                                        <td><a class="btn btn-sm btn-outline-primary" t-att-href="'/my/hr/admin/quotations/%s' % q.id">View</a></td>
+                                    </tr>
+                                    <tr t-if="not quotations"><td colspan="7" class="text-center text-muted py-4">No quotations found.</td></tr>
+                                </tbody>
+                            </table></div>
+                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-3">
+                                <span class="text-muted">Showing <t t-esc="shown_start"/>–<t t-esc="shown_end"/> of <t t-esc="total_count"/></span>
+                                <div class="d-flex gap-2">
+                                    <a t-if="prev_url" class="btn btn-outline-primary btn-sm" t-att-href="prev_url">Previous</a>
+                                    <span class="btn btn-light btn-sm disabled">Page <t t-esc="page"/> / <t t-esc="total_pages"/></span>
+                                    <a t-if="next_url" class="btn btn-outline-primary btn-sm" t-att-href="next_url">Next</a>
+                                </div>
+                            </div>
+                        </div></div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_quotation_form" name="BLIMP Quotation Form">
+        <t t-call="portal.portal_layout">
+            <t t-set="current_page" t-value="'admin_quotations'"/>
+            <t t-call="hr_employee_portal.hr_employee_portal_shared_styles"/>
+            <link rel="stylesheet" href="/blimp_quotation_management/static/src/css/quotation.css"/>
+            <div class="container oe_structure mt-4 mb-5">
+                <div class="hr-layout-row">
+                    <div class="hr-sidebar-wrap"><t t-call="hr_employee_portal.hr_employee_sidebar"/></div>
+                    <div class="hr-content-wrap">
+                        <a href="/my/hr/admin/quotations" class="hr-back-link"><i class="fa fa-arrow-left"/> Back to Quotations</a>
+                        <div class="card hr-page-header-card mb-4"><div class="card-body">
+                            <h1 class="hr-page-title"><t t-if="mode == 'create'">Create Quotation</t><t t-else="">Edit <t t-esc="quote.quotation_number"/></t></h1>
+                            <p class="hr-page-subtitle">Save as Draft, then mark Sent for client approval.</p>
+                        </div></div>
+                        <t t-if="error_message"><div class="alert alert-danger" t-esc="error_message"/></t>
+                        <form method="post" enctype="multipart/form-data" t-att-action="form_action" id="blimpQuoteForm">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="card hr-content-card mb-4"><div class="card-body">
+                                <h3 class="hr-subsection-title">Quotation Details</h3>
+                                <div class="row g-3">
+                                    <div class="col-lg-6">
+                                        <label class="form-label fw-bold">Client *</label>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <select name="client_id" class="form-select" required="required">
+                                                <option value="">Select client...</option>
+                                                <t t-foreach="clients" t-as="client"><option t-att-value="client.id" t-att-selected="'selected' if str(client.id) == str(form_values.get('client_id') or '') else None"><t t-esc="client.name"/></option></t>
+                                            </select>
+                                            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#blimpQuoteClientModal" title="Add client"><i class="fa fa-plus"/></button>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-6"><label class="form-label fw-bold">Subject *</label>
+                                        <input class="form-control" name="subject" type="text" required="required" t-att-value="form_values.get('subject') or ''"/>
+                                    </div>
+                                    <div class="col-lg-4"><label class="form-label fw-bold">Quotation Date *</label>
+                                        <input class="form-control" type="date" name="quotation_date" required="required" t-att-value="form_values.get('quotation_date') or ''"/>
+                                    </div>
+                                    <div class="col-lg-4"><label class="form-label fw-bold">Sales Tax %</label>
+                                        <input class="form-control blimp-calc" name="sales_tax_percent" type="number" min="0" step="0.01" t-att-value="form_values.get('sales_tax_percent')"/>
+                                    </div>
+                                </div>
+                            </div></div>
+                            <div class="card hr-content-card mb-4"><div class="card-body">
+                                <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-3">
+                                    <h3 class="hr-subsection-title mb-0">Quotation Items</h3>
+                                    <button type="button" class="hr-request-btn" id="blimpQuoteAddItem"><i class="fa fa-plus"/> Add Item</button>
+                                </div>
+                                <div class="table-responsive"><table class="table table-bordered align-middle blimp-quote-line-table">
+                                    <thead><tr><th>Item Type</th><th>Description</th><th>Quantity</th><th>Unit Price</th><th>Amount</th><th>Action</th></tr></thead>
+                                    <tbody id="blimpQuoteLines">
+                                        <tr t-foreach="line_rows" t-as="line" class="blimp-quote-line">
+                                            <t t-set="idx" t-value="line_index + 1"/>
+                                            <td><select class="form-select blimp-item-type" t-att-name="'line_item_type_%s' % idx">
+                                                <option t-foreach="item_types" t-as="tp" t-att-value="tp[0]" t-att-selected="'selected' if line.get('item_type') == tp[0] else None"><t t-esc="tp[1]"/></option>
+                                            </select></td>
+                                            <td><textarea class="form-control blimp-description" rows="2" placeholder="Description" t-att-name="'line_description_%s' % idx"><t t-esc="line.get('description') or ''"/></textarea></td>
+                                            <td><input type="number" min="0.000001" step="any" class="form-control blimp-calc blimp-qty" t-att-name="'line_quantity_%s' % idx" t-att-value="line.get('quantity') or 1"/></td>
+                                            <td><input type="number" min="0" step="any" class="form-control blimp-calc blimp-price" t-att-name="'line_unit_price_%s' % idx" t-att-value="line.get('unit_price') or ''"/></td>
+                                            <td><strong class="blimp-line-amount">Rs. 0.00</strong></td>
+                                            <td><button type="button" class="btn btn-outline-danger blimp-remove-line" aria-label="Remove item"><i class="fa fa-trash"/></button></td>
+                                        </tr>
+                                    </tbody>
+                                </table></div>
+                                <p class="text-muted mb-0">Up to 30 items. Rows without a description are ignored.</p>
+                            </div></div>
+                            <div class="card hr-content-card mb-4"><div class="card-body">
+                                <h3 class="hr-subsection-title">Discount &amp; Totals</h3>
+                                <label class="form-check form-switch mb-3">
+                                    <input class="form-check-input blimp-calc" type="checkbox" id="blimpQuoteDiscountEnabled" name="apply_discount" t-att-checked="'checked' if form_values.get('apply_discount') else None"/>
+                                    <span class="form-check-label fw-bold">Apply discount</span>
+                                </label>
+                                <div id="blimpQuoteDiscountControls" class="row g-3 mb-3">
+                                    <div class="col-lg-4"><label class="form-label">Discount Type</label><select class="form-select blimp-calc" name="discount_mode" id="blimpQuoteDiscountMode">
+                                        <option value="manual" t-att-selected="'selected' if form_values.get('discount_mode') == 'manual' else None">Manual Amount</option>
+                                        <option value="percentage" t-att-selected="'selected' if form_values.get('discount_mode') == 'percentage' else None">Percentage</option>
+                                    </select></div>
+                                    <div class="col-lg-4 blimp-manual-discount"><label class="form-label">Discount Amount</label>
+                                        <input type="number" min="0" step="any" name="discount_manual_amount" class="form-control blimp-calc" t-att-value="form_values.get('discount_manual_amount') or 0"/>
+                                    </div>
+                                    <div class="col-lg-4 blimp-percentage-discount"><label class="form-label">Discount %</label>
+                                        <input type="number" min="0" max="100" step="any" name="discount_percentage" class="form-control blimp-calc" t-att-value="form_values.get('discount_percentage') or 0"/>
+                                    </div>
+                                </div>
+                                <div class="row g-2 blimp-quote-totals">
+                                    <div class="col-sm-6 col-xl"><div class="blimp-quote-total"><span>Gross</span><strong id="blimpQuoteGross">Rs. 0.00</strong></div></div>
+                                    <div class="col-sm-6 col-xl"><div class="blimp-quote-total"><span>Discount</span><strong id="blimpQuoteDiscount">Rs. 0.00</strong></div></div>
+                                    <div class="col-sm-6 col-xl"><div class="blimp-quote-total"><span>Sales Tax</span><strong id="blimpQuoteTax">Rs. 0.00</strong></div></div>
+                                    <div class="col-sm-6 col-xl"><div class="blimp-quote-total"><span>Final Total</span><strong id="blimpQuoteTotal">Rs. 0.00</strong></div></div>
+                                </div>
+                            </div></div>
+                            <div class="card hr-content-card mb-4"><div class="card-body">
+                                <h3 class="hr-subsection-title">Notes / Terms</h3>
+                                <textarea rows="5" class="form-control" name="notes" placeholder="Optional quotation terms..."><t t-esc="form_values.get('notes') or ''"/></textarea>
+                            </div></div>
+                            <div class="card hr-content-card mb-4"><div class="card-body">
+                                <h3 class="hr-subsection-title">Supporting Documents</h3>
+                                <label class="form-label fw-bold" for="blimpQuoteSupportFiles">Upload images or PDFs (optional)</label>
+                                <input id="blimpQuoteSupportFiles" name="blimp_supporting_files" class="form-control"
+                                       type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp" multiple="multiple"/>
+                                <small class="text-muted">Up to 5 files per submission; 10 MB each and 25 MB total. Private manager access only.</small>
+                                <div t-if="quote and quote.attachment_ids" class="mt-3">
+                                    <strong>Existing files</strong>
+                                    <div t-foreach="quote.attachment_ids" t-as="att" class="mt-1">
+                                        <a t-att-href="'/my/hr/admin/quotations/%s/documents/%s' % (quote.id, att.id)" t-esc="att.name"/>
+                                    </div>
+                                </div>
+                            </div></div>
+                            <div class="d-flex justify-content-end gap-2 mb-5">
+                                <a href="/my/hr/admin/quotations" class="btn btn-outline-secondary">Cancel</a>
+                                <button type="submit" class="hr-request-btn"><i class="fa fa-save"/> Save Draft Quotation</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <!-- Quick client creation reuses existing Phase 1A client handler. -->
+            <div class="modal fade" id="blimpQuoteClientModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+                    <form method="post" action="/my/hr/admin/invoice-clients/create-quick">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="return_url" t-att-value="form_action"/>
+                        <div class="modal-header"><h5 class="modal-title">Add New Client</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"/></div>
+                        <div class="modal-body">
+                            <div class="mb-3"><label class="form-label">Client Name *</label><input class="form-control" type="text" required="required" name="quick_client_name"/></div>
+                            <div class="mb-3"><label class="form-label">Contact Person</label><input class="form-control" type="text" name="quick_client_contact_person"/></div>
+                            <div class="mb-3"><label class="form-label">Address</label><textarea class="form-control" rows="2" name="quick_client_address"/></div>
+                            <div class="mb-3"><label class="form-label">Email</label><input class="form-control" type="email" name="quick_client_email"/></div>
+                            <div class="mb-3"><label class="form-label">Phone</label><input class="form-control" type="text" name="quick_client_phone"/></div>
+                            <div><label class="form-label">NTN</label><input class="form-control" type="text" name="quick_client_ntn"/></div>
+                        </div>
+                        <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit"><i class="fa fa-save"/> Save Client</button></div>
+                    </form>
+                </div></div>
+            </div>
+            <script src="/blimp_quotation_management/static/src/js/quotation.js" type="text/javascript"/>
+        </t>
+    </template>
+
+    <template id="portal_quotation_detail" name="BLIMP Quotation Details">
+        <t t-call="portal.portal_layout">
+            <t t-set="current_page" t-value="'admin_quotations'"/>
+            <t t-call="hr_employee_portal.hr_employee_portal_shared_styles"/>
+            <link rel="stylesheet" href="/blimp_quotation_management/static/src/css/quotation.css"/>
+            <div class="container oe_structure mt-4 mb-5"><div class="hr-layout-row">
+                <div class="hr-sidebar-wrap"><t t-call="hr_employee_portal.hr_employee_sidebar"/></div>
+                <div class="hr-content-wrap">
+                    <a class="hr-back-link" href="/my/hr/admin/quotations"><i class="fa fa-arrow-left"/> Back to Quotations</a>
+                    <t t-if="error_message"><div class="alert alert-danger" t-esc="error_message"/></t>
+                    <t t-if="success_message"><div class="alert alert-success">Quotation action completed.</div></t>
+                    <div class="card hr-page-header-card mb-4"><div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                            <div><h1 class="hr-page-title">Quotation <t t-esc="quote.quotation_number"/>
+                                <span t-attf-class="badge rounded-pill blimp-quote-status blimp-quote-#{quote.state} #{'bg-success text-white' if quote.state == 'approved' else 'bg-danger text-white' if quote.state == 'rejected' else 'bg-info text-dark' if quote.state == 'sent' else 'bg-secondary text-white'}" t-esc="dict(quote._fields['state'].selection).get(quote.state, quote.state)"/>
+                            </h1><p class="hr-page-subtitle">Client: <t t-esc="quote.client_id.name"/></p></div>
+                            <div class="d-flex flex-wrap gap-2 align-items-center">
+                                <a class="btn btn-dark" t-att-href="'/report/pdf/blimp_quotation_management.report_quotation_document/%s' % quote.id" target="_blank"><i class="fa fa-file-pdf-o"/> Download PDF</a>
+                                <a t-if="quote.state == 'draft'" class="btn btn-outline-primary" t-att-href="'/my/hr/admin/quotations/%s/edit' % quote.id">Edit</a>
+                                <a t-if="quote.state == 'draft'" class="btn btn-primary" t-att-href="'/my/hr/admin/quotations/%s/compose-email' % quote.id"><i class="fa fa-envelope"/> Compose &amp; Send Email</a>
+                                <form t-if="quote.state == 'draft'" t-att-action="'/my/hr/admin/quotations/%s/mark-sent' % quote.id" method="post"><input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><button class="btn btn-outline-primary" type="submit" title="Use after sending the downloaded PDF outside Odoo">Mark Sent Manually</button></form>
+                                <form t-if="quote.state == 'sent'" t-att-action="'/my/hr/admin/quotations/%s/approve' % quote.id" method="post"><input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><button class="btn btn-success" type="submit">Approve</button></form>
+                                <form t-if="quote.state == 'sent'" t-att-action="'/my/hr/admin/quotations/%s/reject' % quote.id" method="post"><input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><button class="btn btn-outline-danger" type="submit">Reject</button></form>
+                                <form t-if="quote.state in ('sent', 'rejected')" t-att-action="'/my/hr/admin/quotations/%s/reset-draft' % quote.id" method="post"><input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/><button class="btn btn-outline-secondary" type="submit">Reset Draft</button></form>
+                            </div>
+                        </div>
+                    </div></div>
+                    <div class="card hr-content-card mb-4"><div class="card-body">
+                        <div class="row g-3 mb-4">
+                            <div class="col-lg-6"><strong>Client</strong><p t-esc="quote.client_id.name"/></div>
+                            <div class="col-lg-6"><strong>Subject</strong><p t-esc="quote.subject"/></div>
+                            <div class="col-lg-6"><strong>Quotation Date</strong><p t-esc="quote.quotation_date"/></div>
+                            <div class="col-lg-6"><strong>Approved by</strong><p><t t-if="quote.approved_by" t-esc="quote.approved_by.name"/><t t-else="">—</t></p></div>
+                        </div>
+                        <h3 class="hr-subsection-title">Quotation Items</h3>
+                        <div class="table-responsive"><table class="table table-bordered">
+                            <thead><tr><th>Type</th><th>Description</th><th class="text-end">Qty</th><th class="text-end">Rate</th><th class="text-end">Amount</th></tr></thead>
+                            <tbody><tr t-foreach="quote.line_ids" t-as="line"><td t-esc="dict(line._fields['item_type'].selection).get(line.item_type, line.item_type)"/><td t-esc="line.description"/><td class="text-end" t-esc="line.quantity"/><td class="text-end">Rs. <t t-esc="'{:,.2f}'.format(line.unit_price)"/></td><td class="text-end">Rs. <t t-esc="'{:,.2f}'.format(line.amount)"/></td></tr></tbody>
+                        </table></div>
+                        <div class="d-flex justify-content-end"><table class="table table-sm blimp-quote-detail-totals">
+                            <tr><th>Gross</th><td class="text-end">Rs. <t t-esc="'{:,.2f}'.format(quote.amount_gross)"/></td></tr>
+                            <tr t-if="quote.apply_discount"><th>Discount</th><td class="text-end">Rs. <t t-esc="'{:,.2f}'.format(quote.amount_discount)"/></td></tr>
+                            <tr><th>Sales Tax (<t t-esc="quote.sales_tax_percent"/>%)</th><td class="text-end">Rs. <t t-esc="'{:,.2f}'.format(quote.amount_tax)"/></td></tr>
+                            <tr class="table-light"><th>Total</th><td class="text-end fw-bold">Rs. <t t-esc="'{:,.2f}'.format(quote.amount_total)"/></td></tr>
+                        </table></div>
+                        <h3 class="hr-subsection-title mt-4">Terms / Notes</h3><p style="white-space:pre-wrap" t-esc="quote.notes or '—'"/>
+                        <h3 class="hr-subsection-title mt-4">Supporting Documents</h3>
+                        <div t-if="quote.attachment_ids" class="list-group">
+                            <a t-foreach="quote.attachment_ids" t-as="att" class="list-group-item list-group-item-action"
+                               t-att-href="'/my/hr/admin/quotations/%s/documents/%s' % (quote.id, att.id)">
+                                <i class="fa fa-paperclip me-2"/><t t-esc="att.name"/>
+                            </a>
+                        </div>
+                        <p t-else="" class="text-muted">No documents attached.</p>
+                        <div t-if="quote.state == 'approved'" class="alert alert-info mt-3 mb-0">Approved quotation recorded. Generate Invoice from Quotation will be added in Phase 2B after this workflow is verified.</div>
+                    </div></div>
+                    <div class="card hr-content-card"><div class="card-body">
+                        <h3 class="hr-subsection-title">Quotation History</h3>
+                        <div t-foreach="quote.history_ids" t-as="entry" class="border-bottom py-2"><strong t-esc="entry.description"/><div class="text-muted"><t t-esc="entry.user_id.name or 'System'"/> · <t t-esc="entry.action_date"/></div></div>
+                    </div></div>
+                </div>
+            </div></div>
+        </t>
+    </template>
+    <template id="portal_quotation_email_compose" name="BLIMP Quotation Email Compose and Preview">
+        <t t-call="portal.portal_layout">
+            <t t-set="current_page" t-value="'admin_quotations'"/>
+            <t t-call="hr_employee_portal.hr_employee_portal_shared_styles"/>
+            <link rel="stylesheet" href="/blimp_quotation_management/static/src/css/quotation.css"/>
+            <div class="container oe_structure mt-4 mb-5"><div class="hr-layout-row">
+                <div class="hr-sidebar-wrap"><t t-call="hr_employee_portal.hr_employee_sidebar"/></div>
+                <div class="hr-content-wrap">
+                    <a class="hr-back-link" t-att-href="'/my/hr/admin/quotations/%s' % quote.id"><i class="fa fa-arrow-left"/> Back to Quotation</a>
+                    <div class="card hr-page-header-card mb-4"><div class="card-body">
+                        <h1 class="hr-page-title">Compose Quotation Email</h1>
+                        <p class="hr-page-subtitle">Review recipient, subject, message and PDF before sending quotation <t t-esc="quote.quotation_number"/>.</p>
+                    </div></div>
+                    <t t-if="error_message"><div class="alert alert-danger" role="alert" t-esc="error_message"/></t>
+                    <div class="card hr-content-card mb-4"><div class="card-body">
+                        <form t-att-action="'/my/hr/admin/quotations/%s/send-pdf' % quote.id" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="confirm_send" value="1"/>
+                            <div class="mb-3">
+                                <label for="blimp_email_from" class="form-label fw-semibold">From (company default)</label>
+                                <input id="blimp_email_from" class="form-control" type="email" t-att-value="email_values['sender']" readonly="readonly"/>
+                                <div class="form-text">Change the default sender in Odoo company email settings, not on this screen.</div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="blimp_email_to" class="form-label fw-semibold">To (recipient)</label>
+                                <input id="blimp_email_to" class="form-control" type="email" name="recipient" required="required" maxlength="254" t-att-value="email_values['recipient']"/>
+                                <div class="form-text">Initially filled from the client's email. You can edit it for this send.</div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="blimp_email_subject" class="form-label fw-semibold">Subject</label>
+                                <input id="blimp_email_subject" class="form-control" type="text" name="subject" required="required" maxlength="200" t-att-value="email_values['subject']"/>
+                            </div>
+                            <div class="mb-3">
+                                <label for="blimp_email_message" class="form-label fw-semibold">Message</label>
+                                <textarea id="blimp_email_message" class="form-control" name="message" rows="9" required="required" maxlength="10000" t-esc="email_values['message']"/>
+                                <div class="form-text">Plain text only. Message formatting and line breaks are preserved in the email.</div>
+                            </div>
+                            <div class="border rounded p-3 mb-4">
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                    <div><strong><i class="fa fa-paperclip"/> PDF attachment:</strong>
+                                    <span t-esc="'Quotation-%s.pdf' % quote.quotation_number"/></div>
+                                    <a class="btn btn-outline-primary" target="_blank" rel="noopener noreferrer"
+                                       t-att-href="'/my/hr/admin/quotations/%s/preview-email-pdf' % quote.id"><i class="fa fa-file-pdf-o"/> Preview PDF</a>
+                                </div>
+                                <p class="form-text mb-0 mt-2">Preview reflects the Sent-status PDF without updating or sending the quotation.</p>
+                            </div>
+                            <div id="blimp_email_preview_panel" class="border rounded p-3 mb-4 d-none" aria-live="polite">
+                                <h3 class="h5">Email Preview</h3>
+                                <div><strong>From:</strong> <span id="blimp_email_preview_from"/></div>
+                                <div><strong>To:</strong> <span id="blimp_email_preview_to"/></div>
+                                <div><strong>Subject:</strong> <span id="blimp_email_preview_subject"/></div>
+                                <hr/>
+                                <div id="blimp_email_preview_message" style="white-space: pre-wrap;"/>
+                                <hr/>
+                                <div><i class="fa fa-paperclip"/> <span t-esc="'Quotation-%s.pdf' % quote.quotation_number"/></div>
+                            </div>
+                            <div class="d-flex flex-wrap justify-content-end gap-2">
+                                <a class="btn btn-outline-secondary" t-att-href="'/my/hr/admin/quotations/%s' % quote.id">Cancel</a>
+                                <button id="blimp_email_preview_button" class="btn btn-outline-primary" type="button"><i class="fa fa-eye"/> Preview Email</button>
+                                <button class="btn btn-primary" type="submit"><i class="fa fa-paper-plane"/> Send Email</button>
+                            </div>
+                        </form>
+                        <script type="text/javascript">
+                            (function () {
+                                var trigger = document.getElementById('blimp_email_preview_button');
+                                var panel = document.getElementById('blimp_email_preview_panel');
+                                if (!trigger || !panel) return;
+                                function updatePreview() {
+                                    var keys = ['from', 'to', 'subject', 'message'];
+                                    keys.forEach(function (key) {
+                                        var field = document.getElementById('blimp_email_' + key);
+                                        var target = document.getElementById('blimp_email_preview_' + key);
+                                        if (field) {
+                                            if (target) target.textContent = field.value;
+                                        }
+                                    });
+                                    panel.classList.remove('d-none');
+                                }
+                                trigger.addEventListener('click', updatePreview);
+                                ['to', 'subject', 'message'].forEach(function (key) {
+                                    var field = document.getElementById('blimp_email_' + key);
+                                    if (field) field.addEventListener('input', function () {
+                                        if (!panel.classList.contains('d-none')) updatePreview();
+                                    });
+                                });
+                            })();
+                        </script>
+                    </div></div>
+                </div>
+            </div></div>
+        </t>
+    </template>
+
+</odoo>

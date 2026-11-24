@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="phase3b_invoice_list" inherit_id="hr_invoice_management.hr_admin_invoice_page"
+              priority="40" name="BLIMP overdue dashboard and readable invoice table">
+        <xpath expr="//div[contains(@class,'hr-page-header-card')]" position="after">
+            <div class="row g-3 mb-4 blimp-invoice-summary">
+                <t t-foreach="[('draft', 'Draft'), ('sent', 'Sent'), ('partial', 'Partially Paid'), ('late', 'Late'), ('paid', 'Paid')]" t-as="blimp_metric">
+                    <div class="col-6 col-md-4 col-xl">
+                        <div class="card h-100 shadow-sm"><div class="card-body py-3">
+                            <div class="text-muted small" t-esc="blimp_metric[1]"/>
+                            <div class="fs-3 fw-bold" t-esc="blimp_dashboard_counts.get(blimp_metric[0], 0)"/>
+                        </div></div>
+                    </div>
+                </t>
+                <div class="col-12 col-md-4 col-xl-3">
+                    <div class="card h-100 shadow-sm"><div class="card-body py-3">
+                        <div class="text-muted small">Issued Balance Due</div>
+                        <div class="blimp-invoice-due-value fw-bold" t-att-title="'Rs. {:,.2f}'.format(blimp_dashboard_due_total)">Rs. <span t-esc="'{:,.2f}'.format(blimp_dashboard_due_total)"/></div>
+                    </div></div>
+                </div>
+            </div>
+        </xpath>
+        <xpath expr="//form[@action='/my/hr/admin/invoices']//button[@type='submit']/ancestor::div[contains(@class,'col-lg-3')][1]" position="before">
+            <div class="col-lg-3">
+                <label class="form-label fw-bold">Client</label>
+                <select class="form-select" name="client_id">
+                    <option value="">All Clients</option>
+                    <option t-foreach="blimp_client_options" t-as="blimp_client" t-att-value="blimp_client.id"
+                            t-att-selected="'selected' if str(blimp_client.id) == blimp_client_filter else None">
+                        <t t-esc="blimp_client.name"/>
+                    </option>
+                </select>
+            </div>
+            <div class="col-lg-3">
+                <label class="form-label fw-bold">Due Status</label>
+                <select class="form-select" name="due_filter">
+                    <option value="">All Due Dates</option>
+                    <option value="overdue" t-att-selected="'selected' if blimp_due_filter == 'overdue' else None">Overdue</option>
+                    <option value="today" t-att-selected="'selected' if blimp_due_filter == 'today' else None">Due Today</option>
+                    <option value="upcoming7" t-att-selected="'selected' if blimp_due_filter == 'upcoming7' else None">Due Next 7 Days</option>
+                    <option value="unpaid" t-att-selected="'selected' if blimp_due_filter == 'unpaid' else None">Issued &amp; Unpaid</option>
+                </select>
+            </div>
+            <div class="col-lg-3">
+                <label class="form-label fw-bold">Due From</label>
+                <input type="date" class="form-control" name="due_from" t-att-value="blimp_due_from"/>
+            </div>
+            <div class="col-lg-3">
+                <label class="form-label fw-bold">Due To</label>
+                <input type="date" class="form-control" name="due_to" t-att-value="blimp_due_to"/>
+            </div>
+        </xpath>
+        <xpath expr="//span[@t-if=&quot;invoice.state == 'sent'&quot;]" position="after">
+            <span t-if="invoice.state == 'late'" class="badge bg-danger">Late</span>
+        </xpath>
+        <xpath expr="//table[contains(@class,'hr-invoice-list-table')]" position="before">
+            <style type="text/css">
+                .hr-admin-table-scroll {overflow-x: auto !important; max-width: 100%;}
+                table.hr-invoice-list-table {min-width: 1130px !important; width: 100%; table-layout: auto !important;}
+                table.hr-invoice-list-table th, table.hr-invoice-list-table td {vertical-align: middle; padding: 12px 10px;}
+                table.hr-invoice-list-table th:nth-child(1), table.hr-invoice-list-table td:nth-child(1) {min-width: 105px; white-space: nowrap;}
+                table.hr-invoice-list-table th:nth-child(2), table.hr-invoice-list-table td:nth-child(2) {min-width: 130px; max-width: 220px; overflow-wrap: anywhere;}
+                table.hr-invoice-list-table th:nth-child(3), table.hr-invoice-list-table td:nth-child(3) {min-width: 135px; max-width: 220px; overflow-wrap: anywhere;}
+                table.hr-invoice-list-table th:nth-child(4), table.hr-invoice-list-table td:nth-child(4),
+                table.hr-invoice-list-table th:nth-child(5), table.hr-invoice-list-table td:nth-child(5) {min-width: 112px; white-space: nowrap;}
+                table.hr-invoice-list-table th:nth-child(6), table.hr-invoice-list-table td:nth-child(6) {min-width: 112px; white-space: nowrap;}
+                table.hr-invoice-list-table th:nth-child(7), table.hr-invoice-list-table td:nth-child(7),
+                table.hr-invoice-list-table th:nth-child(8), table.hr-invoice-list-table td:nth-child(8) {min-width: 122px; white-space: nowrap;}
+                table.hr-invoice-list-table th:nth-child(9), table.hr-invoice-list-table td:nth-child(9) {min-width: 135px;}
+                table.hr-invoice-list-table .hr-invoice-money {display: inline-flex !important; align-items: center; gap: 4px; white-space: nowrap;}
+                table.hr-invoice-list-table .hr-invoice-actions {display: flex !important; flex-wrap: nowrap; gap: 6px;}
+                .blimp-invoice-summary .card {border-radius: 12px;}
+                /* BLIMP_PHASE3B_CARD_MONEY_FIT_V1 */
+                .blimp-invoice-summary > div,
+                .blimp-invoice-summary .card-body {min-width: 0;}
+                .blimp-invoice-summary .fs-3 {white-space: nowrap;}
+                .blimp-invoice-summary .blimp-invoice-due-value {
+                    display: block;
+                    width: 100%;
+                    max-width: 100%;
+                    white-space: nowrap;
+                    font-size: clamp(.85rem, 1.12vw, 1.2rem);
+                    line-height: 1.35;
+                    letter-spacing: -.025em;
+                    font-variant-numeric: tabular-nums;
+                    overflow-x: auto;
+                }
+                @media (min-width:1200px) and (max-width:1360px) {
+                    .blimp-invoice-summary .blimp-invoice-due-value {
+                        font-size: .91rem;
+                    }
+                }
+
+            </style>
+        </xpath>
+    </template>
+
+    <template id="phase3b_invoice_view" inherit_id="hr_invoice_management.hr_admin_invoice_view_page"
+              priority="40" name="BLIMP late status and overdue payment acceptance">
+        <xpath expr="//span[@t-if=&quot;invoice.state == 'sent'&quot;]" position="after">
+            <span t-if="invoice.state == 'late'" class="badge bg-danger ms-2">Late</span>
+        </xpath>
+        <!-- Phase 3A payment ledger accepts Late invoices without creating another payment pathway. -->
+        <xpath expr="//t[contains(@t-if, &quot;invoice.state in ('sent', 'partial')&quot;)]" position="attributes">
+            <attribute name="t-if">invoice.state in ('sent', 'partial', 'late') and invoice.amount_due &gt; 0</attribute>
+        </xpath>
+    </template>
+</odoo>

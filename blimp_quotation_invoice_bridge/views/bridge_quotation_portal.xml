@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="quotation_invoice_conversion_actions"
+              inherit_id="blimp_quotation_management.portal_quotation_detail"
+              name="Convert Approved Quotation to Invoice">
+        <xpath expr="//div[contains(@class, 'hr-page-header-card')]//div[contains(@class, 'd-flex') and contains(@class, 'align-items-center')]" position="inside">
+            <form t-if="quote.state == 'approved' and not quote.invoice_ids"
+                  t-att-action="'/my/hr/admin/quote-invoice/%s/create' % quote.id"
+                  method="post">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <button type="submit" class="btn btn-success">
+                    <i class="fa fa-file-text-o"/> Generate Invoice
+                </button>
+            </form>
+            <a t-if="quote.invoice_ids"
+               t-att-href="'/my/hr/admin/invoices/%s' % quote.invoice_ids[0].id"
+               class="btn btn-outline-primary">
+                <i class="fa fa-external-link"/> View Generated Invoice
+                <t t-esc="quote.invoice_ids[0].invoice_number"/>
+            </a>
+        </xpath>
+        <xpath expr="//div[@t-if=&quot;quote.state == 'approved'&quot; and contains(@class, 'alert-info')]" position="replace">
+            <div t-if="quote.state == 'approved' and not quote.invoice_ids"
+                 class="alert alert-info mt-3 mb-0">
+                Approved quotation. Generate an invoice using the button above.
+            </div>
+            <div t-if="quote.invoice_ids" class="alert alert-success mt-3 mb-0">
+                Generated invoice:
+                <a t-att-href="'/my/hr/admin/invoices/%s' % quote.invoice_ids[0].id">
+                    <t t-esc="quote.invoice_ids[0].invoice_number"/>
+                </a>
+            </div>
+        </xpath>
+    </template>
+</odoo>

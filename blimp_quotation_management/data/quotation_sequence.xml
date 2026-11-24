@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_blimp_quotation" model="ir.sequence">
+        <field name="name">BLIMP Quotation Number</field>
+        <field name="code">blimp.quotation</field>
+        <field name="prefix">QT</field>
+        <field name="padding">5</field>
+        <field name="number_next">1</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

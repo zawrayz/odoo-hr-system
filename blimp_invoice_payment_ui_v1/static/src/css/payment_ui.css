@@ -1,0 +1,25 @@
+/* Scopes all changes to the form enhanced by this addon. */
+.blimp-pay-ui .blimp-pay-primary,
+.blimp-pay-ui .blimp-pay-secondary { width:100%; }
+.blimp-pay-ui .blimp-pay-submethod { margin-top:12px; }
+.blimp-pay-ui .blimp-pay-caption {margin-top:7px; font-size:13px; color:#667085;}
+.blimp-pay-ui .blimp-pay-editchq {border:0;background:none;padding:0;color:#116eb7;text-decoration:underline;cursor:pointer;}
+.blimp-pay-ui .blimp-pay-original-hidden {display:none!important;}
+.blimp-chq-modal {border:0; border-radius:18px; padding:0; width:min(560px,calc(100vw - 32px)); max-height: min(92vh,840px); box-shadow:0 18px 60px rgba(16,24,40,.28); color:#182230;}
+.blimp-chq-modal::backdrop {background:rgba(16,24,40,.58);}
+.blimp-chq-modal__header {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:22px 24px;border-bottom:1px solid #e5e7eb;}
+.blimp-chq-modal__header h2 {font-size:22px;line-height:1.3;margin:0;font-weight:700;}
+.blimp-chq-modal__body {padding:22px 24px;overflow-y:auto;max-height:65vh;}
+.blimp-chq-modal__fields {display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.blimp-chq-modal__field {display:flex;flex-direction:column;gap:6px;min-width:0;}
+.blimp-chq-modal__field.wide {grid-column:1 / -1;}
+.blimp-chq-modal__field label {font-weight:650;}
+.blimp-chq-modal__field input {width:100%;min-width:0;padding:11px 13px;border:1px solid #cbd5e1;border-radius:9px;background:white;color:#20232a;}
+.blimp-chq-modal__field input:focus {outline:2px solid #96c8f2;border-color:#116eb7;}
+.blimp-chq-modal__footer {display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid #e5e7eb;}
+.blimp-chq-modal__footer button,.blimp-chq-modal__close {cursor:pointer;}
+.blimp-chq-modal__save {background:#126eb5;color:#fff;border:0;border-radius:9px;padding:10px 17px;font-weight:700;}
+.blimp-chq-modal__cancel {background:white;border:1px solid #cbd5e1;border-radius:9px;padding:10px 17px;}
+.blimp-chq-modal__close {background:transparent;border:0;font-size:26px;color:#667085;line-height:1;}
+.blimp-chq-modal__error {font-size:13px;color:#b42318;margin-top:10px;min-height:1em;}
+@media(max-width:520px){.blimp-chq-modal__fields {grid-template-columns:1fr;} .blimp-chq-modal__header,.blimp-chq-modal__body,.blimp-chq-modal__footer{padding:15px 16px;}}

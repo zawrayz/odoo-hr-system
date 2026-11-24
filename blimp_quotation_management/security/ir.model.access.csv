@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_blimp_quotation_hr_manager,blimp.quotation.manager,model_blimp_quotation,hr.group_hr_manager,1,1,1,0
+access_blimp_quotation_line_hr_manager,blimp.quotation.line.manager,model_blimp_quotation_line,hr.group_hr_manager,1,1,1,0
+access_blimp_quotation_history_hr_manager,blimp.quotation.history.manager,model_blimp_quotation_history,hr.group_hr_manager,1,0,0,0

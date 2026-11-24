@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="client_sidebar" inherit_id="hr_employee_portal.hr_employee_sidebar"
+              name="BLIMP Client Management Sidebar">
+        <xpath expr="//t[@t-if='is_hr_manager']/div[contains(@class, 'hr-sidebar-submenu')]"
+               position="after">
+            <a href="/my/hr/admin/clients"
+               t-attf-class="hr-sidebar-link #{'active' if current_page == 'admin_clients' else ''}">
+                <i class="fa fa-address-book-o"/>
+                <span>Client Management</span>
+            </a>
+        </xpath>
+    </template>
+
+    <template id="client_styles" name="BLIMP Client Portal Styles">
+        <style type="text/css">
+            .blimp-clients .bc-card {border:1px solid #e6ebf0; border-radius:18px; background:#fff; box-shadow:0 5px 18px rgba(0,0,0,.035); padding:26px; margin-bottom:22px;}
+            .blimp-clients .bc-muted {color:#667085;}
+            .blimp-clients .bc-overflow {overflow-x:auto; max-width:100%;}
+            .blimp-clients .bc-table {min-width:940px; vertical-align:middle;}
+            .blimp-clients .bc-table th {white-space:nowrap; font-weight:700;}
+            .blimp-clients .bc-table td {overflow-wrap:anywhere;}
+            .blimp-clients .bc-action {display:inline-flex; align-items:center; justify-content:center; gap:8px; background:#116eb7; border-radius:12px; padding:10px 18px; color:white; text-decoration:none; font-weight:600; border:0;}
+            .blimp-clients .bc-action:hover {color:white; background:#0c5a95;}
+            .blimp-clients .bc-fields {display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+            .blimp-clients .bc-fields .bc-wide {grid-column:1 / -1;}
+            .blimp-clients .bc-details {display:grid; grid-template-columns:1fr 1fr; gap:15px;}
+            .blimp-clients .bc-datum {padding:12px 0; border-bottom:1px solid #f0f2f5; overflow-wrap:anywhere;}
+            .blimp-clients .bc-datum label {display:block; font-weight:700; margin-bottom:5px;}
+
+            /* BLIMP_CLIENT_TABLE_LAYOUT_V2 */
+            .blimp-clients .bc-overflow {overflow-x:auto; max-width:100%; padding-bottom:7px; scrollbar-width:thin;}
+            .blimp-clients .bc-table {min-width:1320px; width:100%; table-layout:fixed; vertical-align:middle;}
+            .blimp-clients .bc-table th, .blimp-clients .bc-table td {padding:12px 13px; vertical-align:middle;}
+            .blimp-clients .bc-table th {white-space:nowrap;}
+            .blimp-clients .bc-table td {overflow-wrap:break-word; word-break:normal;}
+            .blimp-clients .bc-table td:nth-child(4) {overflow-wrap:anywhere;}
+            .blimp-clients .bc-table td:nth-child(3), .blimp-clients .bc-table td:nth-child(5),
+            .blimp-clients .bc-table td:nth-child(6), .blimp-clients .bc-table td:nth-child(7),
+            .blimp-clients .bc-table td:nth-child(8), .blimp-clients .bc-table td:nth-child(9) {white-space:nowrap;}
+            .blimp-clients .bc-table td:last-child .d-flex {flex-wrap:nowrap; gap:8px;}
+            .blimp-clients .bc-table td:last-child .btn {white-space:nowrap; flex:0 0 auto; min-width:59px;}
+            .blimp-clients .bc-table th:nth-child(1) {width:170px;}
+            .blimp-clients .bc-table th:nth-child(2) {width:180px;}
+            .blimp-clients .bc-table th:nth-child(3) {width:145px;}
+            .blimp-clients .bc-table th:nth-child(4) {width:230px;}
+            .blimp-clients .bc-table th:nth-child(5) {width:120px;}
+            .blimp-clients .bc-table th:nth-child(6) {width:112px;}
+            .blimp-clients .bc-table th:nth-child(7) {width:100px;}
+            .blimp-clients .bc-table th:nth-child(8) {width:105px;}
+            .blimp-clients .bc-table th:nth-child(9) {width:158px;}
+
+            @media(max-width:720px) {.blimp-clients .bc-card {padding:18px;} .blimp-clients .bc-fields, .blimp-clients .bc-details {grid-template-columns:1fr;} }
+        </style>
+    </template>
+
+    <template id="client_list" name="BLIMP Clients Directory">
+        <t t-call="portal.portal_layout">
+            <t t-set="current_page" t-value="'admin_clients'"/>
+            <t t-call="hr_employee_portal.hr_employee_portal_shared_styles"/>
+            <t t-call="blimp_client_management_portal.client_styles"/>
+            <div class="container oe_structure mt-4 mb-5 blimp-clients">
+                <div class="hr-layout-row">
+                    <div class="hr-sidebar-wrap"><t t-call="hr_employee_portal.hr_employee_sidebar"/></div>
+                    <div class="hr-content-wrap">
+                        <a href="/my/hr/admin" class="hr-back-link"><i class="fa fa-arrow-left"/> Back to Admin Dashboard</a>
+                        <div class="bc-card d-flex justify-content-between align-items-start flex-wrap gap-3">
+                            <div>
+                                <h1 class="hr-page-title">Client Management</h1>
+                                <p class="bc-muted mb-0">Manage client contact details and linked quotations / invoices.</p>
+                            </div>
+                            <a href="/my/hr/admin/clients/create" class="bc-action"><i class="fa fa-plus"/> Create Client</a>
+                        </div>
+                        <div class="bc-card">
+                            <form method="get" action="/my/hr/admin/clients" class="row g-3 align-items-end">
+                                <div class="col-lg-5">
+                                    <label class="form-label fw-bold" for="bcSearch">Search clients</label>
+                                    <input class="form-control" type="search" id="bcSearch" name="search"
+                                           placeholder="Name, contact, email, phone or NTN"
+                                           t-att-value="search"/>
+                                </div>
+                                <div class="col-lg-4">
+                                    <label class="form-label fw-bold" for="bcStatus">Records</label>
+                                    <select class="form-select" id="bcStatus" name="status">
+                                        <option value="active" t-att-selected="'selected' if status == 'active' else None">Active</option>
+                                        <option value="archived" t-att-selected="'selected' if status == 'archived' else None">Archived</option>
+                                        <option value="all" t-att-selected="'selected' if status == 'all' else None">All</option>
+                                    </select>
+                                </div>
+                                <div class="col-lg-3"><button class="bc-action w-100" type="submit"><i class="fa fa-filter"/> Apply</button></div>
+                            </form>
+                        </div>
+                        <div class="bc-card">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                <h3 class="hr-subsection-title mb-0">Clients</h3>
+                                <span class="bc-muted">Showing <t t-esc="len(rows)"/> of <t t-esc="total"/> matches</span>
+                            </div>
+                            <div class="bc-overflow">
+                                <table class="table table-bordered table-hover bc-table">
+                                    <thead><tr><th>Client Name</th><th>Contact Person</th><th>Phone</th><th>Email</th><th>NTN</th><th>Quotations</th><th>Invoices</th><th>Status</th><th>Actions</th></tr></thead>
+                                    <tbody>
+                                        <t t-foreach="rows" t-as="row">
+                                            <tr>
+                                                <td><a t-att-href="'/my/hr/admin/clients/%s' % row['client'].id" class="fw-bold"><t t-esc="row['client'].name"/></a></td>
+                                                <td t-esc="row['client'].contact_person or '-'"/>
+                                                <td t-esc="row['client'].phone or '-'"/>
+                                                <td t-esc="row['client'].email or '-'"/>
+                                                <td t-esc="row['client'].ntn or '-'"/>
+                                                <td class="text-center" t-esc="row['quote_count']"/>
+                                                <td class="text-center" t-esc="row['invoice_count']"/>
+                                                <td><span t-if="row['client'].active" class="badge bg-success">Active</span><span t-else="" class="badge bg-secondary">Archived</span></td>
+                                                <td>
+                                                    <div class="d-flex gap-2">
+                                                        <a t-att-href="'/my/hr/admin/clients/%s' % row['client'].id" class="btn btn-sm btn-outline-primary">View</a>
+                                                        <a t-att-href="'/my/hr/admin/clients/%s/edit' % row['client'].id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <tr t-if="not rows"><td colspan="9" class="text-muted text-center py-4">No matching clients.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center gap-2 mt-3">
+                                <a t-if="prev_url" t-att-href="prev_url" class="btn btn-outline-primary">Previous</a>
+                                <span t-else=""/>
+                                <span class="bc-muted">Page <t t-esc="page"/> / <t t-esc="pages"/></span>
+                                <a t-if="next_url" t-att-href="next_url" class="btn btn-outline-primary">Next</a>
+                                <span t-else=""/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="client_form" name="BLIMP Create or Edit Client">
+        <t t-call="portal.portal_layout">
+            <t t-set="current_page" t-value="'admin_clients'"/>
+            <t t-call="hr_employee_portal.hr_employee_portal_shared_styles"/>
+            <t t-call="blimp_client_management_portal.client_styles"/>
+            <div class="container oe_structure mt-4 mb-5 blimp-clients">
+                <div class="hr-layout-row">
+                    <div class="hr-sidebar-wrap"><t t-call="hr_employee_portal.hr_employee_sidebar"/></div>
+                    <div class="hr-content-wrap">
+                        <a href="/my/hr/admin/clients" class="hr-back-link"><i class="fa fa-arrow-left"/> Back to Clients</a>
+                        <div class="bc-card">
+                            <h1 class="hr-page-title"><t t-if="mode == 'create'">Create Client</t><t t-else="">Edit Client</t></h1>
+                            <p class="bc-muted">Client records are shared by Invoice and Quotation Management.</p>
+                            <div t-if="error" class="alert alert-danger" role="alert" t-esc="error"/>
+                            <form method="post" t-att-action="form_action">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <div class="bc-fields">
+                                    <div>
+                                        <label class="form-label fw-bold" for="bcName">Client Name *</label>
+                                        <input type="text" class="form-control" id="bcName" name="name" maxlength="180" required="required" t-att-value="form_values.get('name') or ''"/>
+                                    </div>
+                                    <div>
+                                        <label class="form-label fw-bold" for="bcContact">Contact Person</label>
+                                        <input type="text" class="form-control" id="bcContact" name="contact_person" maxlength="180" t-att-value="form_values.get('contact_person') or ''"/>
+                                    </div>
+                                    <div>
+                                        <label class="form-label fw-bold" for="bcPhone">Phone</label>
+                                        <input type="text" class="form-control" id="bcPhone" name="phone" maxlength="100" t-att-value="form_values.get('phone') or ''"/>
+                                    </div>
+                                    <div>
+                                        <label class="form-label fw-bold" for="bcEmail">Email</label>
+                                        <input type="email" class="form-control" id="bcEmail" name="email" maxlength="254" t-att-value="form_values.get('email') or ''"/>
+                                    </div>
+                                    <div>
+                                        <label class="form-label fw-bold" for="bcNtn">NTN Number</label>
+                                        <input type="text" class="form-control" id="bcNtn" name="ntn" maxlength="100" t-att-value="form_values.get('ntn') or ''"/>
+                                    </div>
+                                    <div class="bc-wide">
+                                        <label class="form-label fw-bold" for="bcAddress">Address</label>
+                                        <textarea class="form-control" id="bcAddress" name="address" rows="4" maxlength="1200"><t t-esc="form_values.get('address') or ''"/></textarea>
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2 mt-4">
+                                    <button type="submit" class="bc-action"><i class="fa fa-save"/> Save Client</button>
+                                    <a t-att-href="'/my/hr/admin/clients/%s' % client.id if client else '/my/hr/admin/clients'" class="btn btn-outline-secondary">Cancel</a>
+                                </div>
+                                <p t-if="mode == 'edit'" class="bc-muted small mt-3 mb-0">Editing this client preserves its record ID and links. Historical invoices may retain the client name originally printed on them.</p>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="client_detail" name="BLIMP Client Details">
+        <t t-call="portal.portal_layout">
+            <t t-set="current_page" t-value="'admin_clients'"/>
+            <t t-call="hr_employee_portal.hr_employee_portal_shared_styles"/>
+            <t t-call="blimp_client_management_portal.client_styles"/>
+            <div class="container oe_structure mt-4 mb-5 blimp-clients">
+                <div class="hr-layout-row">
+                    <div class="hr-sidebar-wrap"><t t-call="hr_employee_portal.hr_employee_sidebar"/></div>
+                    <div class="hr-content-wrap">
+                        <a href="/my/hr/admin/clients" class="hr-back-link"><i class="fa fa-arrow-left"/> Back to Clients</a>
+                        <div t-if="success == 'created'" class="alert alert-success">Client created successfully.</div>
+                        <div t-if="success == 'updated'" class="alert alert-success">Client details saved.</div>
+                        <div t-if="success == 'status'" class="alert alert-success">Client status updated.</div>
+                        <div class="bc-card">
+                            <div class="d-flex justify-content-between flex-wrap gap-3 align-items-start">
+                                <div>
+                                    <h1 class="hr-page-title"><t t-esc="client.name"/></h1>
+                                    <span t-if="client.active" class="badge bg-success">Active Client</span>
+                                    <span t-else="" class="badge bg-secondary">Archived Client</span>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2 align-items-start">
+                                    <a t-att-href="'/my/hr/admin/clients/%s/edit' % client.id" class="bc-action"><i class="fa fa-edit"/> Edit Client</a>
+                                    <form method="post" t-att-action="'/my/hr/admin/clients/%s/toggle-active' % client.id">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <button type="submit" class="btn btn-outline-secondary" t-esc="'Archive Client' if client.active else 'Reactivate Client'"/>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="bc-details mt-4">
+                                <div class="bc-datum"><label>Contact Person</label><span t-esc="client.contact_person or '-'"/></div>
+                                <div class="bc-datum"><label>Phone</label><span t-esc="client.phone or '-'"/></div>
+                                <div class="bc-datum"><label>Email</label><span t-esc="client.email or '-'"/></div>
+                                <div class="bc-datum"><label>NTN Number</label><span t-esc="client.ntn or '-'"/></div>
+                                <div class="bc-datum" style="grid-column:1 / -1;"><label>Address</label><span style="white-space:pre-wrap;" t-esc="client.address or '-'"/></div>
+                            </div>
+                        </div>
+                        <div class="bc-card">
+                            <h3 class="hr-subsection-title mb-3">Quotations (<t t-esc="quotation_count"/>)</h3>
+                            <div class="bc-overflow">
+                                <table class="table table-bordered table-hover mb-0" style="min-width:650px;">
+                                    <thead><tr><th>Quotation #</th><th>Subject</th><th>Date</th><th>Status</th><th>Total</th><th>Action</th></tr></thead>
+                                    <tbody>
+                                        <tr t-foreach="quotations" t-as="q">
+                                            <td t-esc="q.quotation_number"/>
+                                            <td t-esc="q.subject"/>
+                                            <td t-esc="q.quotation_date"/>
+                                            <td><span t-attf-class="badge #{'bg-success' if q.state == 'approved' else 'bg-danger' if q.state == 'rejected' else 'bg-info' if q.state == 'sent' else 'bg-secondary'}" t-esc="dict(q._fields['state'].selection).get(q.state, q.state)"/></td>
+                                            <td t-esc="'Rs. {:,.2f}'.format(q.amount_total)"/>
+                                            <td><a t-att-href="'/my/hr/admin/quotations/%s' % q.id" class="btn btn-sm btn-outline-primary">View</a></td>
+                                        </tr>
+                                        <tr t-if="not quotations"><td colspan="6" class="text-center bc-muted">No quotations linked to this client.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p t-if="quotation_count &gt; 30" class="bc-muted small mt-2 mb-0">Showing the latest 30 quotations.</p>
+                        </div>
+                        <div class="bc-card">
+                            <h3 class="hr-subsection-title mb-3">Invoices (<t t-esc="invoice_count"/>)</h3>
+                            <div class="bc-overflow">
+                                <table class="table table-bordered table-hover mb-0" style="min-width:650px;">
+                                    <thead><tr><th>Invoice #</th><th>Subject</th><th>Issue Date</th><th>Status</th><th>Total</th><th>Action</th></tr></thead>
+                                    <tbody>
+                                        <tr t-foreach="invoices" t-as="inv">
+                                            <td t-esc="inv.invoice_number"/>
+                                            <td t-esc="inv.subject"/>
+                                            <td t-esc="inv.issue_date"/>
+                                            <td><span t-esc="dict(inv._fields['state'].selection).get(inv.state, inv.state)"/></td>
+                                            <td t-esc="'Rs. {:,.2f}'.format(inv.amount_total)"/>
+                                            <td><a t-att-href="'/my/hr/admin/invoices/%s' % inv.id" class="btn btn-sm btn-outline-primary">View</a></td>
+                                        </tr>
+                                        <tr t-if="not invoices"><td colspan="6" class="text-center bc-muted">No invoices linked to this client.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p t-if="invoice_count &gt; 30" class="bc-muted small mt-2 mb-0">Showing the latest 30 invoices.</p>
+                            <p class="bc-muted small mt-3 mb-0">Legacy invoices without a saved client link are not automatically assigned to this record.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

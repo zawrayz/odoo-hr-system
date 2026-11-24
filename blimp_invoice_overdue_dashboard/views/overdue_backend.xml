@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="blimp_invoice_late_backend_form" model="ir.ui.view">
+        <field name="name">blimp.invoice.overdue.form.inherit</field>
+        <field name="model">hr.invoice.management</field>
+        <field name="inherit_id" ref="hr_invoice_management.view_hr_invoice_management_form"/>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state'][@widget='statusbar']" position="attributes">
+                <attribute name="statusbar_visible">draft,sent,partial,late,paid,cancelled</attribute>
+            </xpath>
+        </field>
+    </record>
+    <record id="blimp_invoice_late_backend_search" model="ir.ui.view">
+        <field name="name">blimp.invoice.overdue.search.inherit</field>
+        <field name="model">hr.invoice.management</field>
+        <field name="inherit_id" ref="hr_invoice_management.view_hr_invoice_management_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='paid']" position="before">
+                <filter name="partially_paid" string="Partially Paid" domain="[('state', '=', 'partial')]"/>
+                <filter name="late" string="Late" domain="[('state', '=', 'late')]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

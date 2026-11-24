@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="invoice_pdf_source_quotation"
+              inherit_id="hr_invoice_management.report_blimp_invoice_document"
+              name="Invoice PDF Source Quotation">
+        <xpath expr="//table[contains(@class, 'invoice-meta-table')]/tr[th[normalize-space()='Subject']]" position="after">
+            <tr t-if="doc.quotation_id">
+                <th>Quotation Reference</th>
+                <td t-esc="doc.quotation_id.quotation_number"/>
+            </tr>
+        </xpath>
+    </template>
+</odoo>

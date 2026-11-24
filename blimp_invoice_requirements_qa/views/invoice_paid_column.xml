@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="phase4c_invoice_list_paid_column"
+              inherit_id="hr_invoice_management.hr_admin_invoice_page"
+              priority="80"
+              name="BLIMP Phase 4C: Invoice Amount Paid column">
+        <!-- Existing invoice list: Total | Amount Paid | Balance | Actions. -->
+        <xpath expr="//table[contains(@class, 'hr-invoice-list-table')]/thead/tr/th[normalize-space()='Balance']" position="before">
+            <th class="hr-invoice-col-money">Amount Paid</th>
+        </xpath>
+        <xpath expr="//table[contains(@class, 'hr-invoice-list-table')]/tbody/t/tr[@t-foreach='invoices']/td[contains(@class, 'hr-invoice-col-money')][2]" position="before">
+            <td class="hr-invoice-col-money">
+                <span class="hr-invoice-money" t-att-title="'Rs. {:,.2f}'.format(invoice.amount_paid or 0.0)">
+                    <span>Rs.</span>
+                    <span t-esc="'{:,.2f}'.format(invoice.amount_paid or 0.0)"/>
+                </span>
+            </td>
+        </xpath>
+        <xpath expr="//table[contains(@class, 'hr-invoice-list-table')]/tbody/tr[@t-if='not invoices']/td" position="attributes">
+            <attribute name="colspan">10</attribute>
+        </xpath>
+        <!-- Only CSS; respects existing Phase 3B table width / scrolling. -->
+        <xpath expr="//table[contains(@class, 'hr-invoice-list-table')]" position="before">
+            <style type="text/css">
+                table.hr-invoice-list-table {min-width: 1320px !important;}
+                table.hr-invoice-list-table th:nth-child(8),
+                table.hr-invoice-list-table td:nth-child(8),
+                table.hr-invoice-list-table th:nth-child(9),
+                table.hr-invoice-list-table td:nth-child(9) {
+                    min-width: 130px;
+                    white-space: nowrap;
+                }
+                table.hr-invoice-list-table th:nth-child(10),
+                table.hr-invoice-list-table td:nth-child(10) {
+                    min-width: 135px;
+                    white-space: nowrap;
+                }
+                table.hr-invoice-list-table td:nth-child(8) .hr-invoice-money {
+                    white-space: nowrap;
+                }
+            </style>
+        </xpath>
+    </template>
+</odoo>

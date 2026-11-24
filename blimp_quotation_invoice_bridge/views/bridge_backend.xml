@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_invoice_quotation_origin" model="ir.ui.view">
+        <field name="name">hr.invoice.management.quotation.origin</field>
+        <field name="model">hr.invoice.management</field>
+        <field name="inherit_id" ref="hr_invoice_management.view_hr_invoice_management_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='client_id']" position="after">
+                <field name="quotation_id" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
