@@ -1,0 +1,48 @@
+<odoo>
+<template id='attendance_configuration_link' inherit_id='hr_employee_portal.hr_admin_attendances_page'>
+<xpath expr='//h2[normalize-space(.)=&quot;Employee Attendances&quot;]' position='after'>
+<a t-if='request.env.user.has_group(&quot;base.group_user&quot;) and request.env.user.has_group(&quot;hr.group_hr_manager&quot;)' href='/my/hr/admin/attendances/configuration' class='btn btn-outline-primary btn-sm mt-2'><i class='fa fa-cog'/> Attendance Configuration</a>
+</xpath></template>
+<template id='attendance_configuration_page' name='Attendance Configuration'>
+<t t-call='portal.portal_layout'><t t-set='no_breadcrumbs' t-value='True'/>
+<div class='container mt-4 mb-5'>
+<a href='/my/hr/admin/attendances' class='btn btn-outline-secondary mb-3'>Back to Attendances</a>
+<h2>Attendance Configuration</h2>
+<p class='text-muted'>Configure employee-specific manual or automatic attendance.</p>
+<div t-if='saved' class='alert alert-success'>Configuration saved successfully.</div>
+<div t-if='error' class='alert alert-danger'>Check employee, attendance status and dates.</div>
+<style>#blimp-form:has(#blimp-mode option[value=manual]:checked) .auto-only {display:none;}</style>
+<div class='card mb-4'><div class='card-body'>
+<h5 t-esc='&quot;Edit Configuration&quot; if editing else &quot;New Configuration&quot;'/>
+<form id='blimp-form' action='/my/hr/admin/attendances/configuration/save' method='post'>
+<input type='hidden' name='csrf_token' t-att-value='request.csrf_token()'/>
+<input t-if='editing' type='hidden' name='assignment_id' t-att-value='editing.id'/>
+<div class='row g-3'>
+<div class='col-md-6'><label for='blimp-mode' class='form-label fw-bold'>Attendance Mode</label><select id='blimp-mode' name='mode' class='form-select' required='required'><option value='manual' t-att-selected='not editing or editing.mode == &quot;manual&quot;'>Manual</option><option value='automatic' t-att-selected='editing and editing.mode == &quot;automatic&quot;'>Automatic</option></select></div>
+<div class='col-md-6 auto-only'><label class='form-label fw-bold'>Attendance Status</label><select name='attendance_code' class='form-select'><option value=''>Select status</option><option t-foreach='attendance_codes' t-as='item' t-att-value='item[0]' t-att-selected='editing and editing.attendance_code == item[0]'><t t-esc='item[0]'/> - <t t-esc='item[1]'/></option></select></div>
+<div class='col-12'><label class='form-label fw-bold'>Employee</label><select name='employee_id' class='form-select' required='required'><option value=''>Select employee</option><option t-foreach='employees' t-as='emp' t-att-value='emp.id' t-att-selected='selected_employee and selected_employee.id == emp.id'><t t-esc='emp.name'/><t t-if='emp.employee_code'> (<t t-esc='emp.employee_code'/>)</t></option></select></div>
+<div class='col-md-6'><label class='form-label fw-bold'>From Date (optional)</label><input type='date' name='date_from' class='form-control' t-att-min='today.isoformat()' t-att-value='editing.date_from.isoformat() if editing else &quot;&quot;'/><small>Blank means today.</small></div>
+<div class='col-md-6 auto-only'><label class='form-label fw-bold'>To Date (optional)</label><input type='date' name='date_to' class='form-control' t-att-min='today.isoformat()' t-att-value='editing.date_to.isoformat() if editing and editing.date_to else &quot;&quot;'/><small>Blank means indefinitely.</small></div>
+</div><p class='alert alert-light border mt-3'>Automatic attendance fills missing completed days. Weekend holidays, existing records and leave priority are preserved.</p>
+<button type='submit' class='btn btn-primary'>Save Configuration</button><a t-if='editing' href='/my/hr/admin/attendances/configuration' class='btn btn-outline-secondary ms-2'>Cancel Edit</a>
+</form></div></div>
+<div class='card mb-4'><div class='card-body'>
+<h5>Employee Attendance Settings</h5>
+<p class='text-muted small'>All active employees in selected companies. Automatic status applies on working days.</p>
+<p>Total employees: <strong t-esc='len(employee_settings)'/></p>
+<div class='table-responsive'><table class='table table-sm table-hover align-middle'>
+<thead><tr><th>Employee</th><th>Mode</th><th>Status</th><th>Source</th><th>Effective Period</th><th>Action</th></tr></thead>
+<tbody><tr t-foreach='employee_settings' t-as='setting'>
+<td><t t-esc='setting[&quot;employee&quot;].name'/><small class='d-block text-muted' t-esc='setting[&quot;employee&quot;].employee_code or &quot;&quot;'/></td>
+<td><span t-att-class='&quot;fw-bold text-success&quot; if setting[&quot;mode&quot;] == &quot;automatic&quot; else &quot;text-muted&quot;' t-esc='setting[&quot;mode&quot;].title()'/><small t-if='not setting[&quot;eligible&quot;]' class='d-block text-muted'>Outside employment dates</small></td>
+<td t-esc='setting[&quot;code&quot;] or &quot;-&quot;'/><td t-esc='setting[&quot;origin&quot;]'/>
+<td><t t-esc='setting[&quot;start&quot;] or &quot;-&quot;'/><t t-if='setting[&quot;start&quot;]'> to <t t-esc='setting[&quot;end&quot;] or &quot;Indefinitely&quot;'/></t><small t-if='setting[&quot;next&quot;]' class='d-block text-primary'>Next assignment: <t t-esc='setting[&quot;next&quot;]'/></small></td>
+<td><a t-attf-href='/my/hr/admin/attendances/configuration?employee_id=#{setting[&quot;employee&quot;].id}' class='btn btn-outline-primary btn-sm'>Configure</a></td>
+</tr></tbody></table></div></div></div>
+<div class='card'><div class='card-body'><h5>Configuration History</h5><a href='/my/hr/admin/attendances/configuration' class='btn btn-outline-secondary btn-sm mb-3'>Show All Employees</a>
+<p class='text-muted small'>Latest effective configuration takes priority. Review future assignments before switching to Manual.</p>
+<p t-if='not assignments'>No custom configurations found.</p>
+<div t-if='assignments' class='table-responsive'><table class='table table-hover align-middle'><thead><tr><th>Employee</th><th>Mode</th><th>Status</th><th>From</th><th>To</th><th>Action</th></tr></thead>
+<tbody><tr t-foreach='assignments' t-as='rule'><td t-esc='rule.employee_id.name'/><td t-esc='rule.mode.title()'/><td t-esc='rule.attendance_code or &quot;-&quot;'/><td t-esc='rule.date_from'/><td t-esc='rule.date_to or &quot;Indefinitely&quot;'/><td><a t-if='rule.date_from &gt;= today' t-attf-href='/my/hr/admin/attendances/configuration?edit_id=#{rule.id}' class='btn btn-outline-primary btn-sm me-1'>Edit</a><a t-attf-href='/my/hr/admin/attendances/configuration?employee_id=#{rule.employee_id.id}' class='btn btn-outline-secondary btn-sm'>Set Manual</a></td></tr></tbody></table></div>
+<small t-if='more_assignments'>Showing latest 100 configurations. Select an employee to narrow history.</small>
+</div></div></div></t></template></odoo>
