@@ -1,7 +1,7 @@
 <odoo>
 <template id='attendance_configuration_link' inherit_id='hr_employee_portal.hr_admin_attendances_page'>
 <xpath expr='//h2[normalize-space(.)=&quot;Employee Attendances&quot;]' position='after'>
-<a t-if='request.env.user.has_group(&quot;base.group_user&quot;) and request.env.user.has_group(&quot;hr.group_hr_manager&quot;)' href='/my/hr/admin/attendances/configuration' class='btn btn-outline-primary btn-sm mt-2'><i class='fa fa-cog'/> Attendance Configuration</a>
+<a t-if='request.env.user.has_group(&quot;base.group_user&quot;) and request.env.user.has_group(&quot;hr.group_hr_manager&quot;)' href='/my/hr/admin/attendances/configuration' class='hr-request-btn mt-2'><i class='fa fa-cog'/> Attendance Configuration</a>
 </xpath></template>
 <template id='attendance_configuration_page' name='Attendance Configuration'>
 <t t-call='portal.portal_layout'><t t-set='no_breadcrumbs' t-value='True'/>
