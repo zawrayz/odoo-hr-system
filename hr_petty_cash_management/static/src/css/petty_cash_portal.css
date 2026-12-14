@@ -1,0 +1,1404 @@
+.pc-log-card {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid #d8e0e7;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 10px 28px rgba(17, 38, 59, 0.10);
+}
+
+.pc-title-row {
+    display: grid;
+    grid-template-columns: minmax(190px, 22%) 1fr;
+    min-height: 76px;
+    background: #285789;
+}
+
+.pc-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    background: linear-gradient(180deg, #ffffff 0%, #f3f6fa 100%);
+    color: #143f73;
+    font-size: 42px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: Arial, Helvetica, sans-serif;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.pc-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 20px;
+    color: #ffffff;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 31px;
+    font-weight: 700;
+}
+
+.pc-toolbar {
+    display: grid;
+    grid-template-columns:
+        minmax(280px, 340px)
+        minmax(330px, 1fr)
+        auto;
+    align-items: end;
+    gap: 18px;
+    padding: 18px 22px;
+    background: #0c1117;
+}
+
+.pc-balance-card {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    overflow: hidden;
+    border: 1px solid #c99d17;
+    border-radius: 9px;
+}
+
+.pc-balance-label,
+.pc-balance-value {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    padding: 10px 14px;
+    background: #ffdb68;
+    color: #111111;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.pc-balance-label {
+    border-right: 1px solid #c99d17;
+}
+
+.pc-filter-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(150px, 1fr));
+    gap: 12px;
+}
+
+.pc-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.pc-filter-field label {
+    margin: 0;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.45px;
+    text-transform: uppercase;
+}
+
+.pc-filter-field select {
+    width: 100%;
+    min-height: 46px;
+    padding: 9px 38px 9px 15px;
+    border: 1px solid #75a9d6;
+    border-radius: 10px;
+    outline: none;
+    background: #285f98;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.pc-filter-field select:hover,
+.pc-filter-field select:focus {
+    border-color: #b7d9f5;
+    box-shadow: 0 0 0 3px rgba(117, 169, 214, 0.16);
+}
+
+.pc-filter-field select option {
+    background: #ffffff;
+    color: #222222;
+}
+
+.pc-add-entry-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 10px;
+    background: #ffdb68;
+    color: #111111;
+    font-size: 15px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.pc-add-entry-button:hover,
+.pc-modal-submit:hover {
+    background: #efc84b;
+}
+
+.pc-entry-message {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 16px 20px 0;
+    padding: 12px 15px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.pc-entry-success {
+    border: 1px solid #83d8a5;
+    background: #dff7e8;
+    color: #146c38;
+}
+
+.pc-entry-error {
+    border: 1px solid #e1a0a0;
+    background: #fbe5e5;
+    color: #9f2525;
+}
+
+.pc-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background: #ffffff;
+}
+
+.pc-table {
+    width: 100%;
+    min-width: 1080px;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.pc-table th {
+    padding: 13px 8px;
+    border: 1px solid #879db2;
+    background: #285789;
+    color: #ffffff;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.pc-table td {
+    padding: 11px 9px;
+    border: 1px solid #aab7c3;
+    background: #d2e2ef;
+    color: #111111;
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.pc-table th:nth-child(1),
+.pc-table td:nth-child(1) {
+    width: 9%;
+}
+
+.pc-table th:nth-child(2),
+.pc-table td:nth-child(2) {
+    width: 11%;
+}
+
+.pc-table th:nth-child(3),
+.pc-table td:nth-child(3) {
+    width: 20%;
+}
+
+.pc-table th:nth-child(4),
+.pc-table td:nth-child(4) {
+    width: 11%;
+}
+
+.pc-table th:nth-child(5),
+.pc-table td:nth-child(5) {
+    width: 13%;
+}
+
+.pc-table th:nth-child(6),
+.pc-table td:nth-child(6) {
+    width: 15%;
+}
+
+.pc-table th:nth-child(7),
+.pc-table td:nth-child(7) {
+    width: 12%;
+}
+
+.pc-table th:nth-child(8),
+.pc-table td:nth-child(8) {
+    width: 9%;
+}
+
+.pc-month-cell {
+    background: #ffffff !important;
+    font-weight: 700;
+    text-align: center;
+}
+
+.pc-date-cell,
+.pc-money-cell,
+.pc-status-cell {
+    text-align: center;
+}
+
+.pc-description-cell {
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+
+.pc-status-cell.is-shared {
+    background: #8de8b4;
+    font-weight: 700;
+}
+
+.pc-status-cell.not-shared {
+    background: #f2c3c3;
+    font-weight: 700;
+}
+
+.pc-empty-cell {
+    height: 125px;
+    background: #e0ebf4 !important;
+    color: #607080 !important;
+    font-size: 16px !important;
+    font-weight: 700;
+    text-align: center;
+}
+
+.pc-modal-content {
+    overflow: hidden;
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.24);
+}
+
+.pc-modal-header {
+    padding: 18px 22px;
+    border-bottom: 0;
+    background: #173b60;
+    color: #ffffff;
+}
+
+.pc-modal-header .modal-title {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.pc-modal-subtitle {
+    margin-top: 4px;
+    color: #cbdceb;
+    font-size: 13px;
+}
+
+.pc-modal-body {
+    padding: 22px;
+    background: #f7f9fb;
+}
+
+.pc-entry-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.pc-entry-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.pc-entry-field label {
+    margin: 0;
+    color: #243647;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.pc-entry-field input,
+.pc-entry-field select,
+.pc-entry-field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #b9c6d1;
+    border-radius: 9px;
+    outline: none;
+    background: #ffffff;
+    color: #111111;
+    font-size: 15px;
+}
+
+.pc-entry-field input,
+.pc-entry-field select {
+    min-height: 44px;
+}
+
+.pc-entry-field textarea {
+    resize: vertical;
+}
+
+.pc-entry-field input:focus,
+.pc-entry-field select:focus,
+.pc-entry-field textarea:focus {
+    border-color: #285f98;
+    box-shadow: 0 0 0 3px rgba(40, 95, 152, 0.14);
+}
+
+.pc-full-width {
+    grid-column: 1 / -1;
+}
+
+.pc-modal-footer {
+    padding: 14px 22px;
+    border-top: 1px solid #dde4ea;
+    background: #ffffff;
+}
+
+.pc-modal-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 140px;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 9px;
+    background: #ffdb68;
+    color: #111111;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+
+.pc-action-cell {
+    background: #eef4f9 !important;
+    text-align: center;
+}
+
+.pc-edit-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 76px;
+    padding: 7px 11px;
+    border: 1px solid #2369a2;
+    border-radius: 8px;
+    background: #2f79b7;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.pc-edit-button:hover,
+.pc-edit-button:focus {
+    border-color: #174d78;
+    background: #215f91;
+    color: #ffffff;
+}
+
+.pc-locked-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 76px;
+    padding: 7px 9px;
+    border: 1px solid #c7a95c;
+    border-radius: 8px;
+    background: #fff1bd;
+    color: #6f5610;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.pc-modal-warning {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border: 1px solid #e4bd58;
+    border-radius: 8px;
+    background: #fff4cf;
+    color: #66500e;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.pc-pagination-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    min-height: 66px;
+    padding: 13px 18px;
+    border-top: 1px solid #c5d2dd;
+    background: #f7fafc;
+}
+
+.pc-pagination-summary {
+    color: #4a5b69;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.pc-pagination-summary strong {
+    color: #173b60;
+    font-weight: 800;
+}
+
+.pc-pagination-controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.pc-pagination-controls .pagination {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.pc-pagination-controls .page-item {
+    margin: 0;
+}
+
+.pc-pagination-controls .page-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    min-height: 38px;
+    padding: 7px 11px;
+    border: 1px solid #b6c8d8;
+    border-radius: 8px !important;
+    background: #ffffff;
+    color: #285f98;
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.pc-pagination-controls .page-link:hover {
+    border-color: #285f98;
+    background: #e8f1f8;
+    color: #173b60;
+}
+
+.pc-pagination-controls .page-item.active .page-link {
+    border-color: #285f98;
+    background: #285f98;
+    color: #ffffff;
+}
+
+.pc-pagination-controls .page-item.disabled .page-link {
+    border-color: #d8e0e7;
+    background: #eef2f5;
+    color: #9ba7b1;
+    cursor: not-allowed;
+}
+
+.pc-table.pc-table-no-actions {
+    min-width: 980px;
+}
+
+.pc-table.pc-table-no-actions th:nth-child(1),
+.pc-table.pc-table-no-actions td:nth-child(1) {
+    width: 10%;
+}
+
+.pc-table.pc-table-no-actions th:nth-child(2),
+.pc-table.pc-table-no-actions td:nth-child(2) {
+    width: 12%;
+}
+
+.pc-table.pc-table-no-actions th:nth-child(3),
+.pc-table.pc-table-no-actions td:nth-child(3) {
+    width: 23%;
+}
+
+.pc-table.pc-table-no-actions th:nth-child(4),
+.pc-table.pc-table-no-actions td:nth-child(4) {
+    width: 12%;
+}
+
+.pc-table.pc-table-no-actions th:nth-child(5),
+.pc-table.pc-table-no-actions td:nth-child(5) {
+    width: 14%;
+}
+
+.pc-table.pc-table-no-actions th:nth-child(6),
+.pc-table.pc-table-no-actions td:nth-child(6) {
+    width: 17%;
+}
+
+.pc-table.pc-table-no-actions th:nth-child(7),
+.pc-table.pc-table-no-actions td:nth-child(7) {
+    width: 12%;
+}
+
+.pc-type-cell {
+    text-align: center;
+}
+
+.pc-type-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 94px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.pc-type-in {
+    border: 1px solid #5fc98c;
+    background: #d9f5e5;
+    color: #176b3a;
+}
+
+.pc-type-out {
+    border: 1px solid #e49a9a;
+    background: #fbe0e0;
+    color: #9d2929;
+}
+@media (max-width: 1250px) {
+    .pc-toolbar {
+        grid-template-columns: minmax(280px, 330px) 1fr;
+    }
+
+    .pc-add-entry-button {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+}
+
+@media (max-width: 900px) {
+    .pc-title-row {
+        grid-template-columns: 1fr;
+    }
+
+    .pc-brand,
+    .pc-title {
+        min-height: 66px;
+    }
+
+    .pc-title {
+        font-size: 27px;
+    }
+
+    .pc-toolbar {
+        grid-template-columns: 1fr;
+    }
+
+    .pc-filter-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .pc-filter-form,
+    .pc-entry-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pc-full-width {
+        grid-column: auto;
+    }
+
+    .pc-balance-label,
+    .pc-balance-value {
+        font-size: 16px;
+    }
+}
+@media (max-width: 650px) {
+    .pc-pagination-bar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .pc-pagination-summary {
+        text-align: center;
+        white-space: normal;
+    }
+
+    .pc-pagination-controls {
+        justify-content: center;
+        overflow-x: auto;
+    }
+}
+
+
+/* =========================================================
+   Petty Cash - Polished Balance & Filter Toolbar
+   ========================================================= */
+
+.pc-toolbar {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+    grid-template-areas:
+        "balance expense"
+        "filters add";
+    align-items: end;
+    gap: 14px 18px;
+    padding: 18px 22px;
+}
+
+.pc-toolbar > .pc-balance-card:not(.pc-month-expense-card) {
+    grid-area: balance;
+}
+
+.pc-month-expense-card {
+    grid-area: expense;
+    border-color: #72a6cf;
+}
+
+.pc-month-expense-card .pc-balance-label,
+.pc-month-expense-card .pc-balance-value {
+    background: #d8ebfa;
+}
+
+.pc-month-expense-card .pc-balance-label {
+    border-right-color: #72a6cf;
+}
+
+.pc-balance-card {
+    width: 100%;
+    min-width: 0;
+    grid-template-columns:
+        minmax(150px, 0.9fr)
+        minmax(170px, 1.1fr);
+}
+
+.pc-balance-label,
+.pc-balance-value {
+    min-height: 58px;
+    padding: 10px 14px;
+}
+
+.pc-balance-label {
+    font-size: 16px;
+    line-height: 1.25;
+}
+
+.pc-balance-value {
+    font-size: 19px;
+    white-space: nowrap;
+}
+
+.pc-filter-form {
+    grid-area: filters;
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(170px, 1fr));
+    gap: 12px;
+    min-width: 0;
+}
+
+.pc-add-entry-button {
+    grid-area: add;
+    grid-column: auto;
+    width: auto;
+    min-width: 170px;
+    min-height: 46px;
+    justify-self: end;
+    align-self: end;
+    white-space: nowrap;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    .pc-toolbar {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "balance"
+            "expense"
+            "filters"
+            "add";
+    }
+
+    .pc-add-entry-button {
+        width: 100%;
+        justify-self: stretch;
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .pc-filter-form {
+        grid-template-columns: 1fr;
+    }
+
+    .pc-balance-card {
+        grid-template-columns: 1fr;
+    }
+
+    .pc-balance-label {
+        border-right: 0;
+        border-bottom: 1px solid #c99d17;
+    }
+
+    .pc-month-expense-card .pc-balance-label {
+        border-right: 0;
+        border-bottom: 1px solid #72a6cf;
+    }
+}
+
+
+/* =========================================================
+   Petty Cash Invoice Links
+   ========================================================= */
+
+.pc-table {
+    min-width: 1220px;
+}
+
+.pc-table th:nth-child(1),
+.pc-table td:nth-child(1) {
+    width: 8%;
+}
+
+.pc-table th:nth-child(2),
+.pc-table td:nth-child(2) {
+    width: 10%;
+}
+
+.pc-table th:nth-child(3),
+.pc-table td:nth-child(3) {
+    width: 18%;
+}
+
+.pc-table th:nth-child(4),
+.pc-table td:nth-child(4) {
+    width: 10%;
+}
+
+.pc-table th:nth-child(5),
+.pc-table td:nth-child(5) {
+    width: 12%;
+}
+
+.pc-table th:nth-child(6),
+.pc-table td:nth-child(6) {
+    width: 13%;
+}
+
+.pc-table th:nth-child(7),
+.pc-table td:nth-child(7) {
+    width: 11%;
+}
+
+.pc-table th:nth-child(8),
+.pc-table td:nth-child(8) {
+    width: 10%;
+}
+
+.pc-table th:nth-child(9),
+.pc-table td:nth-child(9) {
+    width: 8%;
+}
+
+.pc-invoice-cell {
+    text-align: center;
+    white-space: nowrap;
+}
+
+.pc-invoice-add-button,
+.pc-invoice-open-button,
+.pc-invoice-edit-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.pc-invoice-add-button {
+    gap: 5px;
+    padding: 7px 10px;
+    border: 1px solid #4f91c9;
+    background: #e5f2fc;
+    color: #1768a7;
+}
+
+.pc-invoice-open-button {
+    gap: 5px;
+    padding: 7px 9px;
+    border: 1px solid #56bf83;
+    background: #dcf6e7;
+    color: #176b3a;
+}
+
+.pc-invoice-open-button:hover {
+    color: #12552e;
+    background: #c9efd9;
+}
+
+.pc-invoice-edit-link {
+    width: 30px;
+    height: 30px;
+    margin-left: 4px;
+    border: 1px solid #aab7c3;
+    background: #ffffff;
+    color: #285f98;
+}
+
+.pc-invoice-help {
+    margin-top: 4px;
+    color: #647484;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+
+/* =========================================================
+   Petty Cash Modal Viewport Fix
+   Keep action buttons visible on shorter screens
+   ========================================================= */
+
+.pc-modal-content {
+    max-height: calc(100vh - 32px);
+}
+
+.pc-modal-content > form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: calc(100vh - 32px);
+}
+
+.pc-modal-header,
+.pc-modal-footer {
+    flex: 0 0 auto;
+}
+
+.pc-modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+
+/* =========================================================
+   Petty Cash - Compact 10 Row Ledger
+   ========================================================= */
+
+.pc-table {
+    width: 100%;
+    min-width: 1080px;
+    table-layout: fixed;
+}
+
+/* Compact header */
+.pc-table th {
+    padding: 9px 5px;
+    font-size: 14px;
+    line-height: 1.15;
+}
+
+/* Compact rows */
+.pc-table td {
+    padding: 7px 6px;
+    font-size: 13px;
+    line-height: 1.2;
+}
+
+/* Keep each ledger row compact */
+.pc-table tbody tr {
+    height: 48px;
+}
+
+/* Better column distribution */
+.pc-table th:nth-child(1),
+.pc-table td:nth-child(1) {
+    width: 7%;
+}
+
+.pc-table th:nth-child(2),
+.pc-table td:nth-child(2) {
+    width: 10%;
+}
+
+.pc-table th:nth-child(3),
+.pc-table td:nth-child(3) {
+    width: 17%;
+}
+
+.pc-table th:nth-child(4),
+.pc-table td:nth-child(4) {
+    width: 10%;
+}
+
+.pc-table th:nth-child(5),
+.pc-table td:nth-child(5) {
+    width: 12%;
+}
+
+.pc-table th:nth-child(6),
+.pc-table td:nth-child(6) {
+    width: 13%;
+}
+
+.pc-table th:nth-child(7),
+.pc-table td:nth-child(7) {
+    width: 11%;
+}
+
+.pc-table th:nth-child(8),
+.pc-table td:nth-child(8) {
+    width: 11%;
+}
+
+.pc-table th:nth-child(9),
+.pc-table td:nth-child(9) {
+    width: 9%;
+}
+
+/* Keep badges/buttons compact */
+.pc-type-badge {
+    padding: 5px 9px;
+    font-size: 12px;
+}
+
+.pc-edit-button,
+.pc-locked-badge {
+    min-width: 68px;
+    padding: 6px 8px;
+    font-size: 12px;
+}
+
+.pc-invoice-add-button,
+.pc-invoice-open-button {
+    padding: 6px 7px;
+    font-size: 11px;
+}
+
+/* Description/remarks stay readable without huge rows */
+.pc-description-cell {
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   Petty Cash - Compact Full 10-Row View
+   ========================================================= */
+
+/* Reduce top financial/filter area height */
+.pc-toolbar {
+    padding: 14px 18px 12px;
+    gap: 10px 18px;
+}
+
+.pc-balance-card {
+    min-height: 58px;
+}
+
+.pc-balance-label {
+    padding: 9px 12px;
+    font-size: 14px;
+}
+
+.pc-balance-value {
+    padding: 9px 12px;
+    font-size: 18px;
+}
+
+.pc-filter-field label {
+    margin-bottom: 4px;
+    font-size: 12px;
+}
+
+.pc-filter-field select {
+    min-height: 40px;
+    padding: 7px 10px;
+}
+
+.pc-add-entry-button {
+    min-height: 40px;
+    padding: 8px 16px;
+}
+
+/* Compact table header */
+.pc-table th {
+    padding: 7px 5px !important;
+    font-size: 13px !important;
+    line-height: 1.08 !important;
+}
+
+/* Compact all 10 transaction rows */
+.pc-table td {
+    padding: 5px 6px !important;
+    font-size: 12.5px !important;
+    line-height: 1.1 !important;
+}
+
+.pc-table tbody tr {
+    height: 41px !important;
+}
+
+/* Smaller Cash In / Cash Out pills */
+.pc-type-badge {
+    padding: 4px 8px !important;
+    font-size: 11.5px !important;
+}
+
+/* Smaller invoice/action buttons */
+.pc-invoice-add-button,
+.pc-invoice-open-button {
+    padding: 4px 7px !important;
+    font-size: 11px !important;
+}
+
+.pc-invoice-edit-link {
+    width: 26px !important;
+    height: 26px !important;
+}
+
+.pc-edit-button,
+.pc-locked-badge {
+    min-width: 62px !important;
+    padding: 5px 7px !important;
+    font-size: 11px !important;
+}
+
+/* Compact pagination footer */
+.pc-pagination-bar {
+    min-height: 55px;
+    padding: 8px 14px !important;
+}
+
+.pc-pagination-summary {
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   Petty Cash - Full Desktop Table Fit
+   Show all columns without horizontal scrolling
+   ========================================================= */
+
+@media (min-width: 1000px) {
+
+    .pc-table-wrap {
+        width: 100%;
+        overflow-x: hidden !important;
+    }
+
+    .pc-table {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        table-layout: fixed !important;
+    }
+
+    /* Month */
+    .pc-table th:nth-child(1),
+    .pc-table td:nth-child(1) {
+        width: 7% !important;
+    }
+
+    /* Date */
+    .pc-table th:nth-child(2),
+    .pc-table td:nth-child(2) {
+        width: 10% !important;
+    }
+
+    /* Description */
+    .pc-table th:nth-child(3),
+    .pc-table td:nth-child(3) {
+        width: 17% !important;
+    }
+
+    /* Amount */
+    .pc-table th:nth-child(4),
+    .pc-table td:nth-child(4) {
+        width: 10% !important;
+    }
+
+    /* Transaction Type */
+    .pc-table th:nth-child(5),
+    .pc-table td:nth-child(5) {
+        width: 13% !important;
+    }
+
+    /* Remarks */
+    .pc-table th:nth-child(6),
+    .pc-table td:nth-child(6) {
+        width: 13% !important;
+    }
+
+    /* Invoice Sharing Status */
+    .pc-table th:nth-child(7),
+    .pc-table td:nth-child(7) {
+        width: 12% !important;
+    }
+
+    /* Invoice */
+    .pc-table th:nth-child(8),
+    .pc-table td:nth-child(8) {
+        width: 10% !important;
+    }
+
+    /* Action */
+    .pc-table th:nth-child(9),
+    .pc-table td:nth-child(9) {
+        width: 8% !important;
+    }
+
+    .pc-table th {
+        padding: 6px 3px !important;
+        font-size: 12px !important;
+        line-height: 1.05 !important;
+        white-space: normal !important;
+    }
+
+    .pc-table td {
+        padding: 5px 4px !important;
+        font-size: 11.5px !important;
+        line-height: 1.1 !important;
+    }
+
+    .pc-description-cell {
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+    }
+
+    .pc-money-cell,
+    .pc-date-cell,
+    .pc-month-cell {
+        white-space: nowrap;
+    }
+
+    .pc-type-badge {
+        padding: 4px 6px !important;
+        font-size: 10.5px !important;
+        gap: 4px !important;
+        white-space: nowrap;
+    }
+
+    .pc-invoice-cell {
+        white-space: nowrap;
+    }
+
+    .pc-invoice-add-button,
+    .pc-invoice-open-button {
+        padding: 4px 5px !important;
+        font-size: 10px !important;
+        gap: 3px !important;
+    }
+
+    .pc-invoice-edit-link {
+        width: 24px !important;
+        height: 24px !important;
+        margin-left: 2px !important;
+        font-size: 10px !important;
+    }
+
+    .pc-edit-button,
+    .pc-locked-badge {
+        min-width: 0 !important;
+        padding: 5px 5px !important;
+        font-size: 10px !important;
+        gap: 3px !important;
+    }
+
+    .pc-table tbody tr {
+        height: 41px !important;
+    }
+}
+
+
+
+/* Petty Cash Combined Uzair View */
+
+.pc-combined-header .card-body {
+    padding: 18px 20px;
+}
+
+.pc-combined-filter {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.pc-combined-filter select {
+    min-width: 180px;
+    padding: 8px 10px;
+    border: 1px solid #b9c6d1;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.pc-combined-ledger {
+    margin-bottom: 24px;
+    overflow: hidden;
+    border: 1px solid #d7e0e8;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+
+.pc-combined-ledger-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 14px 16px;
+    background: #0c1721;
+    color: #ffffff;
+}
+
+.pc-combined-ledger-top h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.pc-combined-summary {
+    display: flex;
+    gap: 10px;
+}
+
+.pc-combined-summary > div {
+    min-width: 160px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #111111;
+}
+
+.pc-combined-summary span,
+.pc-combined-summary strong {
+    display: block;
+}
+
+.pc-combined-summary span {
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.pc-combined-summary strong {
+    margin-top: 2px;
+    font-size: 15px;
+}
+
+.pc-combined-table {
+    min-width: 0 !important;
+    width: 100% !important;
+}
+
+.pc-combined-table th {
+    padding: 7px 4px !important;
+    font-size: 12px !important;
+}
+
+.pc-combined-table td {
+    padding: 6px 5px !important;
+    font-size: 12px !important;
+}
+
+.pc-combined-table tbody tr {
+    height: 40px !important;
+}
+
+.pc-combined-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 8px 14px;
+    background: #f4f7fa;
+    font-size: 12px;
+}
+
+.pc-combined-pages {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pc-combined-pages a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid #b8c9d8;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #285f98;
+    text-decoration: none;
+}
+
+@media (max-width: 900px) {
+    .pc-combined-ledger-top {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .pc-combined-summary {
+        width: 100%;
+    }
+
+    .pc-combined-summary > div {
+        flex: 1;
+    }
+}
+
+
+
+/* Keep both petty cash row actions visible on compact ledgers. */
+.pc-table-wrap:has(> .pc-table:not(.pc-table-no-actions, .pc-combined-table)) { overflow-x: auto !important; }
+.pc-table-wrap > .pc-table:not(.pc-table-no-actions, .pc-combined-table) { min-width: 1140px !important; max-width: none !important; }
+.pc-table-wrap > .pc-table:not(.pc-table-no-actions, .pc-combined-table) :is(th, td):nth-child(1) { width: 7% !important; }
+.pc-table-wrap > .pc-table:not(.pc-table-no-actions, .pc-combined-table) :is(th, td):nth-child(2) { width: 10% !important; }
+.pc-table-wrap > .pc-table:not(.pc-table-no-actions, .pc-combined-table) :is(th, td):nth-child(3) { width: 13% !important; }
+.pc-table-wrap > .pc-table:not(.pc-table-no-actions, .pc-combined-table) :is(th, td):nth-child(4) { width: 10% !important; }
+.pc-table-wrap > .pc-table:not(.pc-table-no-actions, .pc-combined-table) :is(th, td):nth-child(5) { width: 12% !important; }
+.pc-table-wrap > .pc-table:not(.pc-table-no-actions, .pc-combined-table) :is(th, td):nth-child(6) { width: 10% !important; }
+.pc-table-wrap > .pc-table:not(.pc-table-no-actions, .pc-combined-table) :is(th, td):nth-child(7) { width: 10% !important; }
+.pc-table-wrap > .pc-table:not(.pc-table-no-actions, .pc-combined-table) :is(th, td):nth-child(8) { width: 11% !important; }
+.pc-table-wrap > .pc-table:not(.pc-table-no-actions, .pc-combined-table) :is(th, td):nth-child(9) { width: 17% !important; }
+.pc-action-buttons > :is(.pc-edit-button, .pc-locked-badge),
+.pc-action-buttons .pc-delete-form > button {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 82px;
+    min-width: 82px !important;
+    height: 30px;
+    padding: 5px 8px !important;
+    gap: 5px !important;
+    border-radius: 8px;
+    font-size: 12px !important;
+    line-height: 1 !important;
+    white-space: nowrap;
+}
+.pc-action-buttons .pc-delete-form { flex: 0 0 auto; }
